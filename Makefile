@@ -3,8 +3,8 @@
 
 #! RUN: make limit
 
-BUILD_PATH=${LLVM_BIN_PATH}
-LLVM_CONFIG=llvm-config
+BUILD_PATH=$(LLVM_BIN_PATH)
+LLVM_CONFIG=$(BUILD_PATH)/llvm-config
 CXX=$(BUILD_PATH)/clang++ -std=c++17 -O1
 
 ## For Fuzzer.
@@ -21,9 +21,11 @@ endif
 
 .PHONY: build
 
-all: build test cfg # profile
+# ADD cfg to below command to generate control flow graphs.
+all: build test # profile
 
 build: BallLarusProfiler.cpp headers/BallLarusProfiler.h
+	mkdir -p build IR/LL IR/BC IR/cfg
 	$(CXX) -c BallLarusProfiler.cpp -o build/BallLarusProfiler.cpp.o $(CXXFLAGS) 
 	$(CXX) $(CXXFLAGS) -shared build/BallLarusProfiler.cpp.o -o build/BallLarusProfiler.cpp.so $(LDFLAGS)
 
