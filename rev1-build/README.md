@@ -1,0 +1,45 @@
+# Path Profiler
+
+- [Efficient Path Profiling](https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.40.3040&rep=rep1&type=pdf)
+
+## LLVM Install 
+
+This works with `clang-13` and below upto `clang-10`. 
+
+```
+clang version 13.0.1 (https://github.com/llvm/llvm-project 75e33f71c2dae584b13a7d1186ae0a038ba98838)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /usr/local/bin
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/10
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/11
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/8
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/9
+Selected GCC installation: /usr/lib/gcc/x86_64-linux-gnu/11
+Candidate multilib: .;@m64
+Candidate multilib: 32;@m32
+Candidate multilib: x32;@mx32
+Selected multilib: .;@m64
+Found CUDA installation: /usr/local/cuda-11.8, version 11.2
+```
+
+```
+# Install ninja-build ninja and cmake first.
+$ cmake -G "Ninja" build \
+  -DLLVM_ENABLE_PROJECTS="llvm;compiler-rt;clang;clang-tools-extra" \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DLLVM_ENABLE_ASSERTIONS=ON \
+  -DLLVM_CCACHE_BUILD=OFF -DLLVM_BUILD_TESTS=ON \
+  -DLLVM_INSTALL_UTILS=ON \
+  -B build -S llvm
+
+
+$ cd build && ninja -j10 all
+$ sudo ninja -j6 install
+```
+
+## Build Instructions
+
+```bash
+$ make -j10 all
+```
