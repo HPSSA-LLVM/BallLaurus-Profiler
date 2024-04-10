@@ -86,7 +86,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
                                          "new_alloca_2");
 
       Value *add1 = Builder.CreateAdd(lhs, rhs, "new_add");
-      Value *mul = Builder.CreateMul(lhs, rhs, "new_mul");
+      Value *mul = Builder.CreateSub(lhs, rhs, "new_sub");
 
       // Modify CFG to add compare and source/target basic blocks.
       Value *icmp1 = Builder.CreateICmpEQ(add1, mul, "equals_compare");
