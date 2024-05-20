@@ -44,8 +44,8 @@ entry:
   %new_alloca_1 = alloca i32, align 4
   %new_alloca_2 = alloca i32, align 4
   %new_add = add i32 %rem.i8, 232
-  %new_mul = mul i32 %rem.i8, 232
-  %equals_compare = icmp eq i32 %new_add, %new_mul
+  %new_sub = sub i32 %rem.i8, 232
+  %equals_compare = icmp eq i32 %new_add, %new_sub
   %mul_1 = mul i32 456, 534
   %new_add_use = add i32 %mul_1, 534
   br i1 %equals_compare, label %0, label %1
@@ -55,7 +55,7 @@ entry:
   br label %2
 
 1:                                                ; preds = %entry
-  store i32 %new_mul, ptr %new_alloca_2, align 4
+  store i32 %new_sub, ptr %new_alloca_2, align 4
   br label %2
 
 2:                                                ; preds = %1, %0
@@ -82,6 +82,11 @@ _ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i: ; preds = %2
 if.then.i4.i.i:                                   ; preds = %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
   %arrayidx.i.i.i = getelementptr inbounds i8, ptr %3, i64 67
   %5 = load i8, ptr %arrayidx.i.i.i, align 1, !tbaa !23
+  br label %if.then.i4.i.i.split
+
+if.then.i4.i.i.split:                             ; preds = %if.then.i4.i.i
+  %new_alloca_46 = alloca i32, align 4
+  store i32 10, ptr %new_alloca_46, align 4
   br label %_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit
 
 if.end.i.i.i:                                     ; preds = %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
@@ -92,8 +97,8 @@ if.end.i.i.i:                                     ; preds = %_ZSt13__check_facet
   %call.i.i.i = tail call noundef signext i8 %6(ptr noundef nonnull align 8 dereferenceable(570) %3, i8 noundef signext 10)
   br label %_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit
 
-_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit: ; preds = %if.end.i.i.i, %if.then.i4.i.i
-  %retval.0.i.i.i = phi i8 [ %5, %if.then.i4.i.i ], [ %call.i.i.i, %if.end.i.i.i ]
+_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit: ; preds = %if.end.i.i.i, %if.then.i4.i.i.split
+  %retval.0.i.i.i = phi i8 [ %5, %if.then.i4.i.i.split ], [ %call.i.i.i, %if.end.i.i.i ]
   %call1.i = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSo3putEc(ptr noundef nonnull align 8 dereferenceable(8) %call3, i8 noundef signext %retval.0.i.i.i)
   %call.i.i = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSo5flushEv(ptr noundef nonnull align 8 dereferenceable(8) %call1.i)
   ret i32 0

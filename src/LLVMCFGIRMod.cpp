@@ -121,7 +121,34 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     ReversePostOrderTraversal<Function *> RPOT1(&F);
 
     for (auto *BB : RPOT1) {
-      errs() << "\t\tBasic Block : " << BB->getName().str() << "\n";
+      //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
+      if(BB->getName().str() == "if.then.i4.i.i"){
+        BasicBlock *insertedBB = SplitEdge(BB, BB->getSingleSuccessor());
+        errs() << insertedBB->getName().str() << "\n";
+        BasicBlock::iterator IP = insertedBB->getFirstInsertionPt();
+        IRBuilder<NoFolder> IRB(&(*IP));
+
+        Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
+        Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
+        // Value *op1 = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
+        // Value *newInst = IRB.CreateAdd(op1, valueToStore, "r_add");
+        // Value** arr = ...
+        // arr[0] = newInst;
+        IRB.CreateStore(valueToStore, num);
+
+        // BasicBlock *nextBB = insertedBB->getSingleSuccessor();
+        // BasicBlock::iterator IP1 = nextBB->getFirstInsertionPt();\
+        // IRBuilder<> IRB1(&(*IP1));
+        // Value *valueToStore1 = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
+        // IRB1.CreateStore(valueToStore1,num);
+      }
+    }
+
+    ReversePostOrderTraversal<Function *> RPOT2(&F);
+
+    for (auto *BB : RPOT2) {
+      errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
+      
     }
 
     // Preserve previous analysis in the pass. Like Dominator information.
