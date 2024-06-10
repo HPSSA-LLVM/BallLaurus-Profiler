@@ -37,6 +37,27 @@ declare i32 @rand() local_unnamed_addr #1
 ; Function Attrs: mustprogress norecurse uwtable
 define dso_local noundef i32 @main() local_unnamed_addr #4 {
 entry:
+  %intArray = alloca i32, i32 10, align 4
+  %elementPtr = getelementptr i32, ptr %intArray, i32 0
+  store i32 0, ptr %elementPtr, align 4
+  %elementPtr1 = getelementptr i32, ptr %intArray, i32 1
+  store i32 2, ptr %elementPtr1, align 4
+  %elementPtr2 = getelementptr i32, ptr %intArray, i32 2
+  store i32 4, ptr %elementPtr2, align 4
+  %elementPtr3 = getelementptr i32, ptr %intArray, i32 3
+  store i32 6, ptr %elementPtr3, align 4
+  %elementPtr4 = getelementptr i32, ptr %intArray, i32 4
+  store i32 8, ptr %elementPtr4, align 4
+  %elementPtr5 = getelementptr i32, ptr %intArray, i32 5
+  store i32 10, ptr %elementPtr5, align 4
+  %elementPtr6 = getelementptr i32, ptr %intArray, i32 6
+  store i32 12, ptr %elementPtr6, align 4
+  %elementPtr7 = getelementptr i32, ptr %intArray, i32 7
+  store i32 14, ptr %elementPtr7, align 4
+  %elementPtr8 = getelementptr i32, ptr %intArray, i32 8
+  store i32 16, ptr %elementPtr8, align 4
+  %elementPtr9 = getelementptr i32, ptr %intArray, i32 9
+  store i32 18, ptr %elementPtr9, align 4
   %call.i = tail call i32 @rand() #7
   %rem.i = srem i32 %call.i, 5
   %call.i7 = tail call i32 @rand() #7
@@ -82,11 +103,6 @@ _ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i: ; preds = %2
 if.then.i4.i.i:                                   ; preds = %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
   %arrayidx.i.i.i = getelementptr inbounds i8, ptr %3, i64 67
   %5 = load i8, ptr %arrayidx.i.i.i, align 1, !tbaa !23
-  br label %if.then.i4.i.i.split
-
-if.then.i4.i.i.split:                             ; preds = %if.then.i4.i.i
-  %new_alloca_46 = alloca i32, align 4
-  store i32 10, ptr %new_alloca_46, align 4
   br label %_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit
 
 if.end.i.i.i:                                     ; preds = %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
@@ -97,8 +113,8 @@ if.end.i.i.i:                                     ; preds = %_ZSt13__check_facet
   %call.i.i.i = tail call noundef signext i8 %6(ptr noundef nonnull align 8 dereferenceable(570) %3, i8 noundef signext 10)
   br label %_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit
 
-_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit: ; preds = %if.end.i.i.i, %if.then.i4.i.i.split
-  %retval.0.i.i.i = phi i8 [ %5, %if.then.i4.i.i.split ], [ %call.i.i.i, %if.end.i.i.i ]
+_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit: ; preds = %if.end.i.i.i, %if.then.i4.i.i
+  %retval.0.i.i.i = phi i8 [ %5, %if.then.i4.i.i ], [ %call.i.i.i, %if.end.i.i.i ]
   %call1.i = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSo3putEc(ptr noundef nonnull align 8 dereferenceable(8) %call3, i8 noundef signext %retval.0.i.i.i)
   %call.i.i = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSo5flushEv(ptr noundef nonnull align 8 dereferenceable(8) %call1.i)
   ret i32 0
