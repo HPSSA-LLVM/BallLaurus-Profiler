@@ -38,26 +38,6 @@ declare i32 @rand() local_unnamed_addr #1
 define dso_local noundef i32 @main() local_unnamed_addr #4 {
 entry:
   %intArray = alloca i32, i32 10, align 4
-  %elementPtr = getelementptr i32, ptr %intArray, i32 0
-  store i32 0, ptr %elementPtr, align 4
-  %elementPtr1 = getelementptr i32, ptr %intArray, i32 1
-  store i32 2, ptr %elementPtr1, align 4
-  %elementPtr2 = getelementptr i32, ptr %intArray, i32 2
-  store i32 4, ptr %elementPtr2, align 4
-  %elementPtr3 = getelementptr i32, ptr %intArray, i32 3
-  store i32 6, ptr %elementPtr3, align 4
-  %elementPtr4 = getelementptr i32, ptr %intArray, i32 4
-  store i32 8, ptr %elementPtr4, align 4
-  %elementPtr5 = getelementptr i32, ptr %intArray, i32 5
-  store i32 10, ptr %elementPtr5, align 4
-  %elementPtr6 = getelementptr i32, ptr %intArray, i32 6
-  store i32 12, ptr %elementPtr6, align 4
-  %elementPtr7 = getelementptr i32, ptr %intArray, i32 7
-  store i32 14, ptr %elementPtr7, align 4
-  %elementPtr8 = getelementptr i32, ptr %intArray, i32 8
-  store i32 16, ptr %elementPtr8, align 4
-  %elementPtr9 = getelementptr i32, ptr %intArray, i32 9
-  store i32 18, ptr %elementPtr9, align 4
   %call.i = tail call i32 @rand() #7
   %rem.i = srem i32 %call.i, 5
   %call.i7 = tail call i32 @rand() #7
@@ -72,14 +52,20 @@ entry:
   br i1 %equals_compare, label %0, label %1
 
 0:                                                ; preds = %entry
+  %elementPtr1 = getelementptr i32, ptr %intArray, i32 1
+  store i32 1, ptr %elementPtr1, align 4
   store i32 %new_add, ptr %new_alloca_1, align 4
   br label %2
 
 1:                                                ; preds = %entry
+  %elementPtr = getelementptr i32, ptr %intArray, i32 0
+  store i32 0, ptr %elementPtr, align 4
   store i32 %new_sub, ptr %new_alloca_2, align 4
   br label %2
 
 2:                                                ; preds = %1, %0
+  %elementPtr2 = getelementptr i32, ptr %intArray, i32 2
+  store i32 2, ptr %elementPtr2, align 4
   %call3 = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSolsEi(ptr noundef nonnull align 8 dereferenceable(8) @_ZSt4cout, i32 noundef %mul_1)
   %vtable.i = load ptr, ptr %call3, align 8, !tbaa !5
   %vbase.offset.ptr.i = getelementptr i8, ptr %vtable.i, i64 -24
@@ -91,21 +77,29 @@ entry:
   br i1 %tobool.not.i.i.i, label %if.then.i.i.i, label %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
 
 if.then.i.i.i:                                    ; preds = %2
+  %elementPtr7 = getelementptr i32, ptr %intArray, i32 7
+  store i32 7, ptr %elementPtr7, align 4
   tail call void @_ZSt16__throw_bad_castv() #8
   unreachable
 
 _ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i: ; preds = %2
+  %elementPtr3 = getelementptr i32, ptr %intArray, i32 3
+  store i32 3, ptr %elementPtr3, align 4
   %_M_widen_ok.i.i.i = getelementptr inbounds i8, ptr %3, i64 56
   %4 = load i8, ptr %_M_widen_ok.i.i.i, align 8, !tbaa !20
   %tobool.not.i3.i.i = icmp eq i8 %4, 0
   br i1 %tobool.not.i3.i.i, label %if.end.i.i.i, label %if.then.i4.i.i
 
 if.then.i4.i.i:                                   ; preds = %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
+  %elementPtr4 = getelementptr i32, ptr %intArray, i32 4
+  store i32 4, ptr %elementPtr4, align 4
   %arrayidx.i.i.i = getelementptr inbounds i8, ptr %3, i64 67
   %5 = load i8, ptr %arrayidx.i.i.i, align 1, !tbaa !23
   br label %_ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit
 
 if.end.i.i.i:                                     ; preds = %_ZSt13__check_facetISt5ctypeIcEERKT_PS3_.exit.i.i
+  %elementPtr5 = getelementptr i32, ptr %intArray, i32 5
+  store i32 5, ptr %elementPtr5, align 4
   tail call void @_ZNKSt5ctypeIcE13_M_widen_initEv(ptr noundef nonnull align 8 dereferenceable(570) %3)
   %vtable.i.i.i = load ptr, ptr %3, align 8, !tbaa !5
   %vfn.i.i.i = getelementptr inbounds i8, ptr %vtable.i.i.i, i64 48
@@ -115,6 +109,8 @@ if.end.i.i.i:                                     ; preds = %_ZSt13__check_facet
 
 _ZSt4endlIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_.exit: ; preds = %if.end.i.i.i, %if.then.i4.i.i
   %retval.0.i.i.i = phi i8 [ %5, %if.then.i4.i.i ], [ %call.i.i.i, %if.end.i.i.i ]
+  %elementPtr6 = getelementptr i32, ptr %intArray, i32 6
+  store i32 6, ptr %elementPtr6, align 4
   %call1.i = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSo3putEc(ptr noundef nonnull align 8 dereferenceable(8) %call3, i8 noundef signext %retval.0.i.i.i)
   %call.i.i = tail call noundef nonnull align 8 dereferenceable(8) ptr @_ZNSo5flushEv(ptr noundef nonnull align 8 dereferenceable(8) %call1.i)
   ret i32 0

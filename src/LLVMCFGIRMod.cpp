@@ -126,6 +126,8 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     // BasicBlock *first;
     // BasicBlock *second;
     Value* arrayAlloc;
+    Type *int32Type = Type::getInt32Ty(Ctx);
+    int i = 0;
 
     ReversePostOrderTraversal<Function *> RPOT1(&F);
 
@@ -145,18 +147,17 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
         BasicBlock::iterator IP = BB->getFirstInsertionPt();
         IRBuilder<NoFolder> IRB(&(*IP));
 
-        Type *int32Type = Type::getInt32Ty(Ctx);
         unsigned arraySize = 10; // Array of 10 integers
         Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), arraySize);
 
         arrayAlloc = IRB.CreateAlloca(int32Type, arraySizeValue, "intArray");
 
-        for(int i=0; i<arraySize; i++){
-          Value *index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
-          Value *elementPtr = IRB.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
-          Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), i * 2); 
-          IRB.CreateStore(valueToStore, elementPtr);
-        }
+        // for(int i=0; i<arraySize; i++){
+        //   Value *index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+        //   Value *elementPtr = IRB.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
+        //   Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), i * 2); 
+        //   IRB.CreateStore(valueToStore, elementPtr);
+        // }
 
 
 
@@ -166,24 +167,19 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
         // IRB.CreateStore(valueToStore, num);
 
 
-        break;
-
       }
 
-      // else{
-      //   BasicBlock::iterator IP1 = BB->getFirstInsertionPt();
-      //   IRBuilder<NoFolder> IRB1(&(*IP1));
-      //   Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), num, "loaded_x");
-      //   //Value *newvalueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
-      //   Value *incrementedValue = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), 1), "incremented_x");
+      else{
+        BasicBlock::iterator IP1 = BB->getFirstInsertionPt();
+        IRBuilder<NoFolder> IRB1(&(*IP1));
+        Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+        Value *elementPtr = IRB1.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
+        Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+        IRB1.CreateStore(valueToStore, elementPtr);
 
+        i++;
 
-      //   IRB1.CreateStore(incrementedValue, num);
-
-      //   errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
-      //   num->print(llvm::errs());
-
-      // }
+      }
 
 
 
