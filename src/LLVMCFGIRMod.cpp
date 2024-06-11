@@ -137,47 +137,11 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     ReversePostOrderTraversal<Function *> RPOT1(&F);
 
     for (auto *BB : RPOT1) {
-<<<<<<< HEAD
-
-      // if(BB->getName().str() == "entry"){
-      //   first = BB;
-      // }
-
-      // if(BB->getName().str() == "if.then.i4.i.i"){
-      //   second = BB;
-      // }
-
-
-
-=======
       //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
->>>>>>> 52b3d3e4c1171403bdfe6257b1a8b1588c740674
       if(BB->getName().str() == "entry"){
         BasicBlock::iterator IP = BB->getFirstInsertionPt();
         IRBuilder<NoFolder> IRB(&(*IP));
 
-<<<<<<< HEAD
-        unsigned arraySize = 10; // Array of 10 integers
-        Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), arraySize);
-
-        arrayAlloc = IRB.CreateAlloca(int32Type, arraySizeValue, "intArray");
-
-        // for(int i=0; i<arraySize; i++){
-        //   Value *index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
-        //   Value *elementPtr = IRB.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
-        //   Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), i * 2); 
-        //   IRB.CreateStore(valueToStore, elementPtr);
-        // }
-
-
-
-        // num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
-        // Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
-
-        // IRB.CreateStore(valueToStore, num);
-
-
-=======
         Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
         Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
         IRB.CreateStore(valueToStore, num);
@@ -189,7 +153,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
         Value *xpvLoaded = IRB1.CreateLoad(Type::getInt32Ty(Ctx), num, "loaded_value");
         Value *valueToStore1 = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
         IRB1.CreateStore(valueToStore1,xpvLoaded);
->>>>>>> 52b3d3e4c1171403bdfe6257b1a8b1588c740674
       }
 
       else{
@@ -236,32 +199,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     }
 
-<<<<<<< HEAD
-      // BasicBlock::iterator IP = first->getFirstInsertionPt();
-      // IRBuilder<NoFolder> IRB(&(*IP));
-
-      // Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
-      // Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
-      // IRB.CreateStore(valueToStore, num);
-
-      // BasicBlock::iterator IP1 = second->getFirstInsertionPt();
-      // IRBuilder<NoFolder> IRB1(&(*IP1));
-      // Value *newvalueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
-
-      // IRB1.CreateStore(newvalueToStore, num);
-
-
-
-
-
-
-
-
-
-
-
-
-=======
     // for (auto *BB : RPOT1) {
     //   //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
     //   if(BB->getName().str() == "if.then.i4.i.i"){
@@ -285,7 +222,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     //     // IRB1.CreateStore(valueToStore1,num);
     //   }
     // }
->>>>>>> 52b3d3e4c1171403bdfe6257b1a8b1588c740674
 
     ReversePostOrderTraversal<Function *> RPOT2(&F);
 
