@@ -137,7 +137,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     ReversePostOrderTraversal<Function *> RPOT1(&F);
 
     for (auto *BB : RPOT1) {
-      //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
+      errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
       if(BB->getName().str() == "entry"){
         BasicBlock::iterator IP = BB->getFirstInsertionPt();
         IRBuilder<NoFolder> IRB(&(*IP));
