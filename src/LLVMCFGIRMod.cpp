@@ -130,74 +130,74 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     // BasicBlock *first;
     // BasicBlock *second;
-    Value* arrayAlloc;
-    Type *int32Type = Type::getInt32Ty(Ctx);
-    int i = 0;
+    // Value* arrayAlloc;
+    // Type *int32Type = Type::getInt32Ty(Ctx);
+    // int i = 0;
 
-    ReversePostOrderTraversal<Function *> RPOT1(&F);
+    // ReversePostOrderTraversal<Function *> RPOT1(&F);
 
-    for (auto *BB : RPOT1) {
-      errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
-      if(BB->getName().str() == "entry"){
-        BasicBlock::iterator IP = BB->getFirstInsertionPt();
-        IRBuilder<NoFolder> IRB(&(*IP));
+    // for (auto *BB : RPOT1) {
+    //   errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
+    //   if(BB->getName().str() == "entry"){
+    //     BasicBlock::iterator IP = BB->getFirstInsertionPt();
+    //     IRBuilder<NoFolder> IRB(&(*IP));
 
-        Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
-        Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
-        IRB.CreateStore(valueToStore, num);
+    //     Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
+    //     Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
+    //     IRB.CreateStore(valueToStore, num);
 
-        // ERROR. 
-        BasicBlock *nextBB = BB->getSingleSuccessor();
-        BasicBlock::iterator IP1 = nextBB->getFirstInsertionPt();
-        IRBuilder<> IRB1(&(*IP1));
-        Value *xpvLoaded = IRB1.CreateLoad(Type::getInt32Ty(Ctx), num, "loaded_value");
-        Value *valueToStore1 = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
-        IRB1.CreateStore(valueToStore1,xpvLoaded);
-      }
+    //     // ERROR. 
+    //     BasicBlock *nextBB = BB->getSingleSuccessor();
+    //     BasicBlock::iterator IP1 = nextBB->getFirstInsertionPt();
+    //     IRBuilder<> IRB1(&(*IP1));
+    //     Value *xpvLoaded = IRB1.CreateLoad(Type::getInt32Ty(Ctx), num, "loaded_value");
+    //     Value *valueToStore1 = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
+    //     IRB1.CreateStore(valueToStore1,xpvLoaded);
+    //   }
 
-      else{
-        BasicBlock::iterator IP1 = BB->getFirstInsertionPt();
-        IRBuilder<NoFolder> IRB1(&(*IP1));
-        Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
-        Value *elementPtr = IRB1.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
-        Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), i);
-        IRB1.CreateStore(valueToStore, elementPtr);
+    //   else{
+    //     BasicBlock::iterator IP1 = BB->getFirstInsertionPt();
+    //     IRBuilder<NoFolder> IRB1(&(*IP1));
+    //     Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+    //     Value *elementPtr = IRB1.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
+    //     Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+    //     IRB1.CreateStore(valueToStore, elementPtr);
 
-        i++;
+    //     i++;
 
-      }
-
-
+    //   }
 
 
 
 
 
 
-      //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
-      // if(BB->getName().str() == "if.then.i4.i.i"){
-      //   BasicBlock *insertedBB = SplitEdge(BB, BB->getSingleSuccessor());
-      //   errs() << insertedBB->getName().str() << "\n";
-      //   BasicBlock::iterator IP = insertedBB->getFirstInsertionPt();
-      //   IRBuilder<NoFolder> IRB(&(*IP));
-
-      //   Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
-      //   Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
-      //   // Value *op1 = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
-      //   // Value *newInst = IRB.CreateAdd(op1, valueToStore, "r_add");
-      //   // Value** arr = ...
-      //   // arr[0] = newInst;
-      //   IRB.CreateStore(valueToStore, num);
-
-      //   // BasicBlock *nextBB = insertedBB->getSingleSuccessor();
-      //   // BasicBlock::iterator IP1 = nextBB->getFirstInsertionPt();\
-      //   // IRBuilder<> IRB1(&(*IP1));
-      //   // Value *valueToStore1 = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
-      //   // IRB1.CreateStore(valueToStore1,num);
-      // }
 
 
-    }
+    //   //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
+    //   // if(BB->getName().str() == "if.then.i4.i.i"){
+    //   //   BasicBlock *insertedBB = SplitEdge(BB, BB->getSingleSuccessor());
+    //   //   errs() << insertedBB->getName().str() << "\n";
+    //   //   BasicBlock::iterator IP = insertedBB->getFirstInsertionPt();
+    //   //   IRBuilder<NoFolder> IRB(&(*IP));
+
+    //   //   Value *num = IRB.CreateAlloca(llvm::Type::getInt32Ty(Ctx), nullptr, "new_alloca_46");
+    //   //   Value *valueToStore = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 10);
+    //   //   // Value *op1 = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
+    //   //   // Value *newInst = IRB.CreateAdd(op1, valueToStore, "r_add");
+    //   //   // Value** arr = ...
+    //   //   // arr[0] = newInst;
+    //   //   IRB.CreateStore(valueToStore, num);
+
+    //   //   // BasicBlock *nextBB = insertedBB->getSingleSuccessor();
+    //   //   // BasicBlock::iterator IP1 = nextBB->getFirstInsertionPt();\
+    //   //   // IRBuilder<> IRB1(&(*IP1));
+    //   //   // Value *valueToStore1 = llvm::ConstantInt::get(llvm::Type::getInt32Ty(Ctx), 20);
+    //   //   // IRB1.CreateStore(valueToStore1,num);
+    //   // }
+
+
+    // }
 
     // for (auto *BB : RPOT1) {
     //   //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
