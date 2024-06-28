@@ -73,7 +73,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     BasicBlock* entry;
 
     for (auto *BB : RPOT1) {
-      //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
       if(BB->getName().str() == "entry"){
         entry = BB;
       }
@@ -113,12 +112,19 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     errs() << "\n";
     errs() << "\n";
 
+    errs() << "Value of edges" << "\n";
+    errs() << "\n";
+ 
     for(auto& it : val){
       errs() << (it.first).first->getName().str() <<"    "<<(it.first).second->getName().str()<<"    "<<(it.second)<<"\n";
 
     }
 
     errs() << "\n";
+    errs() << "\n";
+
+
+    errs() << "Numpaths for vertices :" << "\n";
     errs() << "\n";
 
     for(auto& it : numpaths){
@@ -143,17 +149,20 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
 
 
-    ////////////////////////////////////////////////////////
-    // Computing spanning tree considering the CFG to be unweighted graph. Back-edges from leaf nodes to entry block has been included.
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
+    // Computing spanning tree considering the CFG to be unweighted graph.//
+    // Back-edges from leaf nodes to entry block has been included./////////
+    ////////////////////////////////////////////////////////////////////////
 
-    //ReversePostOrderTraversal<Function *> RPOT2(&F);
+    //undirected_adj is the adjecency list for undirected graph, also including edges between leaf blocks and entry block
     unordered_map<BasicBlock*, vector<BasicBlock*>> undirected_adj;
 
     for(auto *BB : RPOT1){
       if(adj[BB].empty()){
         undirected_adj[BB].push_back(entry);
         undirected_adj[entry].push_back(BB);
+
+        val[{BB, entry}] = 0;
       }
 
       int n = adj[BB].size();
@@ -163,6 +172,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
         undirected_adj[neighbour].push_back(BB);
       }
     }
+
 
     unordered_map<BasicBlock*, bool> vis;
     for(auto* BB : RPOT1){
@@ -190,6 +200,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     errs() << "\n";
     errs() << "Spanning tree :" <<"\n";
+    errs() << "\n";
 
 
     for(auto it : spanning_tree){
@@ -199,8 +210,98 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     errs() << "\n";
     errs() << "\n";
 
+
+
+
+    /////////////////////////////////////////////////////////////////////
+    //Applying Ba194 algorithm to compute increment for all chord edges//
+    /////////////////////////////////////////////////////////////////////
+
+
+    //Restructuring the spanning_tree, such that each edge is according to the direction in CFG
+    for(int i=0; i<spanning_tree.size(); i++){
+      bool flag = false;
+      BasicBlock* BB1 = spanning_tree[i].first;
+      BasicBlock* BB2 = spanning_tree[i].second;
+
+      for (BasicBlock *nextBB : successors(BB1)) {
+        if(nextBB == BB2){
+          flag = true;
+          break;
+        }
+      }
+
+      if(!flag) spanning_tree[i] = {BB2, BB1};
+    }
+
+    errs() << "Spanning tree after restructuring :" <<"\n";
+    errs() << "\n";
+
+    for(auto it : spanning_tree){
+      errs() << (it.first)->getName().str() << "   " << (it.second)->getName().str()<<"\n";
+    }
+
+    errs() << "\n";
+    errs() << "\n";
+
+
+    // stores Inc(e) for each chord edge
+    map<pair<BasicBlock*, BasicBlock*>, int> Inc;
+
+    for(auto *BB : RPOT1){
+      if(adj[BB].empty()){
+        Inc[{BB, entry}] = 0;
+        continue;
+      }
+
+      int n = adj[BB].size();
+      for(int i=0; i<n; i++){
+        Inc[{BB, adj[BB][i]}] = 0;
+      }
+    }
+
+    for(auto it : spanning_tree){
+      Inc.erase({it.first, it.second});
+    }
+
+    errs() << "Initial state of Inc(e)" << "\n";
+    errs() << "\n";
+ 
+    for(auto& it : Inc){
+      errs() << (it.first).first->getName().str() <<"    "<<(it.first).second->getName().str()<<"    "<<(it.second)<<"\n";
+
+    }
+
+    errs() << "\n";
+    errs() << "\n";
+
+    DFS(0, entry, {NULL, NULL}, val, Inc, spanning_tree);
+    for(auto& it : Inc){
+      Inc[it.first] += val[it.first];
+    }
+
     
 
+    errs() << "Final state of Inc(e)" << "\n";
+    errs() << "\n";
+ 
+    for(auto& it : Inc){
+      errs() << (it.first).first->getName().str() <<"    "<<(it.first).second->getName().str()<<"    "<<(it.second)<<"\n";
+
+    }
+
+    errs() << "\n";
+    errs() << "\n";
+
+
+
+
+
+
+
+
+
+    
     
 
 
@@ -213,6 +314,57 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     // THe pass we made does not modify that.
     return PreservedAnalyses::none();
   }
+
+
+  int Dir(pair<BasicBlock*, BasicBlock*> e, pair<BasicBlock*, BasicBlock*> f) {
+
+    if (e.first == NULL && e.second == NULL) {
+      return 1;
+    }
+    if (e.first == f.second || e.second == f.first) {
+      return 1;
+    }
+    return -1;
+  }
+
+
+
+  void DFS(
+    int events,
+    BasicBlock* v,
+    pair<BasicBlock*, BasicBlock*> e,
+    map<pair<BasicBlock*, BasicBlock*>, int>& val,
+    map<pair<BasicBlock*, BasicBlock*>, int>& Inc,
+    vector<pair<BasicBlock*, BasicBlock*>>& spanning_tree
+  ){
+
+    for(auto f : spanning_tree){
+      if((e != f) && v == f.second){
+        DFS(Dir(e,f)*events + val[f], f.first, f, val, Inc, spanning_tree);
+      } 
+    }
+
+    for(auto f : spanning_tree){
+      if((e != f) && v == f.first){
+        DFS(Dir(e,f)*events + val[f], f.second, f, val, Inc, spanning_tree);
+      } 
+    }
+
+    for(auto &it: Inc){
+      pair<BasicBlock*, BasicBlock*> f = it.first;
+      if(v == f.first || v == f.second){
+        Inc[f] += Dir(e,f)*events;
+      }
+    }
+
+  }
+
+  
+
+
+
+
+
 };
 } // namespace
 
@@ -239,3 +391,234 @@ llvmGetPassPluginInfo() {
 
           
 }
+
+
+
+
+
+
+
+
+
+
+
+
+// #include "llvm/Analysis/CFG.h"
+// #include "llvm/Analysis/DomTreeUpdater.h"
+// #include "llvm/Analysis/PostDominators.h"
+// #include "llvm/IR/IRBuilder.h"
+// #include "llvm/IR/InstIterator.h"
+// #include "llvm/IR/InstrTypes.h"
+// #include "llvm/IR/Instruction.h"
+// #include "llvm/IR/Instructions.h"
+// #include "llvm/IR/LLVMContext.h"
+// #include "llvm/IR/Module.h"
+// #include "llvm/IR/NoFolder.h"
+// #include "llvm/IR/PassManager.h"
+// #include "llvm/Passes/PassBuilder.h"
+// #include "llvm/Passes/PassPlugin.h"
+// #include "llvm/Support/raw_ostream.h"
+// #include "llvm/Transforms/Utils/BasicBlockUtils.h"
+
+// // only needed for printing
+// #include <assert.h>
+// #include <iostream>
+// #include <bits/stdc++.h>
+
+// using namespace llvm;
+// using namespace std;
+
+// namespace {
+
+// struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
+
+//   PreservedAnalyses run(Function &F, FunctionAnalysisManager &FAM) {
+//     if (F.getName() != "main")
+//       return PreservedAnalyses::all();
+
+//     LLVMContext &Ctx = F.getContext();
+
+//     map<BasicBlock*, int> numpaths;
+//     map<pair<BasicBlock*, BasicBlock*>, int> val;
+//     map<BasicBlock*, vector<BasicBlock*>> adj;
+
+//     ReversePostOrderTraversal<Function *> RPOT1(&F);
+
+//     BasicBlock* entry = &F.getEntryBlock();
+
+//     for (auto *BB : RPOT1) {
+//       numpaths[BB] = 0;
+//       vector<BasicBlock*> temp;
+
+//       for (BasicBlock *nextBB : successors(BB)) {
+//         val[{BB, nextBB}] = 0;
+//         temp.push_back(nextBB);
+//       }
+
+//       adj[BB] = temp;
+//     }
+
+//     reverse(RPOT1.begin(), RPOT1.end());
+
+//     for (auto *BB : RPOT1) {
+//       if (adj[BB].size() == 0) {
+//         numpaths[BB] = 1;
+//       } else {
+//         numpaths[BB] = 0;
+//         for (auto nextBB : adj[BB]) {
+//           val[{BB, nextBB}] = numpaths[BB];
+//           numpaths[BB] += numpaths[nextBB];
+//         }
+//       }
+//     }
+
+//     errs() << "\n";
+//     for (auto &it : val) {
+//       errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+//     }
+//     errs() << "\n";
+//     for (auto &it : numpaths) {
+//       errs() << (it.first)->getName().str() << "   " << it.second << "\n";
+//     }
+//     errs() << "\n";
+
+//     // Computing spanning tree
+//     unordered_map<BasicBlock*, vector<BasicBlock*>> undirected_adj;
+//     for (auto *BB : RPOT1) {
+//       if (adj[BB].empty()) {
+//         undirected_adj[BB].push_back(entry);
+//         undirected_adj[entry].push_back(BB);
+//       }
+
+//       for (auto neighbour : adj[BB]) {
+//         undirected_adj[BB].push_back(neighbour);
+//         undirected_adj[neighbour].push_back(BB);
+//       }
+//     }
+
+//     unordered_map<BasicBlock*, bool> vis;
+//     for (auto *BB : RPOT1) {
+//       vis[BB] = false;
+//     }
+//     vis[entry] = true;
+
+//     queue<BasicBlock*> q;
+//     q.push(entry);
+
+//     vector<pair<BasicBlock*, BasicBlock*>> spanning_tree;
+
+//     while (!q.empty()) {
+//       BasicBlock* curr = q.front();
+//       q.pop();
+
+//       for (auto neighbour : undirected_adj[curr]) {
+//         if (!vis[neighbour]) {
+//           vis[neighbour] = true;
+//           spanning_tree.push_back({curr, neighbour});
+//           q.push(neighbour);
+//         }
+//       }
+//     }
+
+//     errs() << "Spanning tree:\n";
+//     for (auto it : spanning_tree) {
+//       errs() << (it.first)->getName().str() << "   " << (it.second)->getName().str() << "\n";
+//     }
+//     errs() << "\n";
+
+
+
+//     // Define and apply the recursive function
+//     map<pair<BasicBlock*, BasicBlock*>, int> Increment;
+
+
+//     computeIncrement(F, adj, spanning_tree, val, Increment);
+
+//     errs() << "Increments:\n";
+//     for (auto &inc : Increment) {
+//       errs() << inc.first.first->getName().str() << " -> " << inc.first.second->getName().str() << " = " << inc.second << "\n";
+//     }
+
+//     return PreservedAnalyses::none();
+//   }
+
+//   // Static functions to support DFS
+//   static int Dir(pair<BasicBlock*, BasicBlock*> e, pair<BasicBlock*, BasicBlock*> f) {
+//     if (e.first == nullptr && e.second == nullptr) {
+//       return 1;
+//     }
+//     if (e.first == f.second || e.second == f.first) {
+//       return 1;
+//     }
+//     return -1;
+//   }
+
+//   static void DFS(int events, BasicBlock* v, pair<BasicBlock*, BasicBlock*> e, 
+//                   map<pair<BasicBlock*, BasicBlock*>, int> &Events,
+//                   map<pair<BasicBlock*, BasicBlock*>, int> &Increment,
+//                   vector<pair<BasicBlock*, BasicBlock*>> &T,
+//                   map<BasicBlock*, vector<BasicBlock*>> &adjList) {
+    
+//     for (auto &f : T) {
+//       if (f != e && (v == f.second || v == f.first)) {
+//         BasicBlock* nextV = (v == f.second) ? f.first : f.second;
+//         DFS(Dir(e, f) * events + Events[f], nextV, f, Events, Increment, T, adjList);
+//       }
+//     }
+
+//     for (auto &adj : adjList[v]) {
+//       pair<BasicBlock*, BasicBlock*> f = make_pair(v, adj);
+//       if (find(T.begin(), T.end(), f) == T.end() && find(T.begin(), T.end(), make_pair(adj, v)) == T.end()) {
+//         Increment[f] += events * Dir(e, f);
+//       }
+//     }
+//   }
+
+//   static void computeIncrement(Function &F,
+//                                map<BasicBlock*, vector<BasicBlock*>> &adjList,
+//                                vector<pair<BasicBlock*, BasicBlock*>> &T,
+//                                map<pair<BasicBlock*, BasicBlock*>, int> &Events,
+//                                map<pair<BasicBlock*, BasicBlock*>, int> &Increment) {
+//     // Initialize Increment for non-tree edges
+//     for (auto &adj : adjList) {
+//       for (auto &neigh : adj.second) {
+//         pair<BasicBlock*, BasicBlock*> edge = make_pair(adj.first, neigh);
+//         if (find(T.begin(), T.end(), edge) == T.end() && find(T.begin(), T.end(), make_pair(neigh, adj.first)) == T.end()) {
+//           Increment[edge] = 0;
+//         }
+//       }
+//     }
+
+//     // Start DFS from the root (assuming entry block as the root)
+//     BasicBlock* root = &F.getEntryBlock();
+//     DFS(0, root, make_pair(nullptr, nullptr), Events, Increment, T, adjList);
+
+//     // Finalize Increment for non-tree edges
+//     for (auto &adj : adjList) {
+//       for (auto &neigh : adj.second) {
+//         pair<BasicBlock*, BasicBlock*> edge = make_pair(adj.first, neigh);
+//         if (find(T.begin(), T.end(), edge) == T.end() && find(T.begin(), T.end(), make_pair(neigh, adj.first)) == T.end()) {
+//           Increment[edge] += Events[edge];
+//         }
+//       }
+//     }
+//   }
+// };
+// } // namespace
+
+// // Registering the pass
+// extern "C" ::llvm::PassPluginLibraryInfo LLVM_ATTRIBUTE_WEAK
+// llvmGetPassPluginInfo() {
+//   return {LLVM_PLUGIN_API_VERSION, "ModifyBuildCFG", "v0.1",
+//           [](PassBuilder &PB) {
+//             PB.registerPipelineParsingCallback(
+//                 [](StringRef Name, FunctionPassManager &FPM,
+//                    ArrayRef<PassBuilder::PipelineElement>) {
+//                   if (Name == "numpath") {
+//                     FPM.addPass(ModifyBuildCFG());
+//                     return true;
+//                   }
+//                   return false;
+//                 });
+//           }};
+// }
