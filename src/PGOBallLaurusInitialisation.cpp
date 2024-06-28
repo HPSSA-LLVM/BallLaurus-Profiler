@@ -54,6 +54,13 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     LLVMContext &Ctx = F.getContext();
 
 
+
+
+
+
+
+
+
     map<BasicBlock*,int> numpaths;
     map<pair<BasicBlock*, BasicBlock*>,int> val;
     
@@ -63,8 +70,13 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     ReversePostOrderTraversal<Function *> RPOT1(&F);
     //reverse(RPOT1.begin(), RPOT1.end());
 
+    BasicBlock* entry;
+
     for (auto *BB : RPOT1) {
       //errs() << "\t\tBasic Block : " << BB->getName().str() <<"\n";
+      if(BB->getName().str() == "entry"){
+        entry = BB;
+      }
 
       numpaths[BB] = 0;
       vector<BasicBlock*> temp;
@@ -109,6 +121,90 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     errs() << "\n";
     errs() << "\n";
 
+    for(auto& it : numpaths){
+      errs() << (it.first)->getName().str() << "   " << it.second<<"\n";
+    }
+
+    errs() << "\n";
+    errs() << "\n";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ////////////////////////////////////////////////////////
+    // Computing spanning tree considering the CFG to be unweighted graph. Back-edges from leaf nodes to entry block has been included.
+    ///////////////////////////////////////////////////////
+
+    //ReversePostOrderTraversal<Function *> RPOT2(&F);
+    unordered_map<BasicBlock*, vector<BasicBlock*>> undirected_adj;
+
+    for(auto *BB : RPOT1){
+      if(adj[BB].empty()){
+        undirected_adj[BB].push_back(entry);
+        undirected_adj[entry].push_back(BB);
+      }
+
+      int n = adj[BB].size();
+      for(int i=0; i<n; i++){
+        BasicBlock* neighbour = adj[BB][i];
+        undirected_adj[BB].push_back(neighbour);
+        undirected_adj[neighbour].push_back(BB);
+      }
+    }
+
+    unordered_map<BasicBlock*, bool> vis;
+    for(auto* BB : RPOT1){
+      vis[BB] = false;
+    }
+    vis[entry] = true;
+
+    queue<BasicBlock*> q;
+    q.push(entry);
+
+    vector<pair<BasicBlock*, BasicBlock*>> spanning_tree;
+
+    while(!q.empty()){
+      BasicBlock* curr = q.front();
+      q.pop();
+
+      for(auto neighbour : undirected_adj[curr]){
+        if(!vis[neighbour]){
+          vis[neighbour] = true;
+          spanning_tree.push_back({curr, neighbour});
+          q.push(neighbour);
+        }
+      }
+    }
+
+    errs() << "\n";
+    errs() << "Spanning tree :" <<"\n";
+
+
+    for(auto it : spanning_tree){
+      errs() << (it.first)->getName().str() << "   " << (it.second)->getName().str()<<"\n";
+    }
+
+    errs() << "\n";
+    errs() << "\n";
+
+    
+
+    
+
+
+
 
 
 
@@ -119,8 +215,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
   }
 };
 } // namespace
-
-
 
 
 
