@@ -293,20 +293,20 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     errs() << "\n";
     errs() << "\n";
 
-
-
-
-
-
-
-
-
     
-    
+    Type *int32Type = Type::getInt32Ty(Ctx);
 
+    BasicBlock::iterator IP = entry->getFirstInsertionPt();
+    IRBuilder<NoFolder> IRB(&(*IP));
+    Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), 3);
+    Value* arrayAlloc = IRB.CreateAlloca(int32Type, arraySizeValue, "intArray");
+    Value *initialValueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
 
-
-
+    for(int i=0; i<3; i++){
+      Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+      Value *elementPtr = IRB.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
+      IRB.CreateStore(initialValueToStore, elementPtr);
+    }
 
 
 
@@ -356,6 +356,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
         Inc[f] += Dir(e,f)*events;
       }
     }
+
 
   }
 
