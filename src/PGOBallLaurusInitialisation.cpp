@@ -330,6 +330,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     //Declaring the variable r
     Value *r = IRB.CreateAlloca(int32Type, nullptr, "variable_r");
+    //IRB.CreateStore(initialValueToStore, r);
 
 
     //The map maintains record of chords if they are instrumented or not
@@ -451,6 +452,55 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
       errs() << (it.first).first->getName().str() <<"    "<<(it.first).second->getName().str()<<"    "<<(it.second).first<<"   "<<(it.second).second<<"\n";
     }
     errs() << "\n";
+
+    // for(BasicBlock* succ : successors(entry)){
+    //   BasicBlock::iterator IP1 = succ->getFirstInsertionPt();
+    //   IRBuilder<NoFolder> IRB1(&(*IP1));
+
+    //   Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
+
+    //   // Increment the value by 1
+    //   Value *incrementedValue = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), 1), "incremented_r");
+
+    //   // Store the incremented value back to the variable
+    //   IRB1.CreateStore(incrementedValue, r);
+    // }
+
+
+
+
+    for(auto& it : Instrumentation){
+      int task = it.second.first;
+      int x = it.second.second;
+
+      BasicBlock *insertedBB = SplitEdge(it.first.first, it.first.second);
+      BasicBlock::iterator IP1 = insertedBB->getFirstInsertionPt();
+      IRBuilder<NoFolder> IRB1(&(*IP1));
+      
+      if(task == 0){
+        Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), x);
+        IRB1.CreateStore(valueToStore, r);
+      }
+      else if(task == 1){
+        Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
+        Value *incrementedValue = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), x), "incremented_r");
+        IRB1.CreateStore(incrementedValue, r);
+      }
+      else if(task == 2){
+        Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), x);
+        Value *elementPtr = IRB1.CreateGEP(int32Type, count, index, "elementPtr");
+        Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 1);
+        IRB1.CreateStore(valueToStore, elementPtr);
+      }
+      else{
+        Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
+        Value *index = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), x), "incremented_r");
+        Value *elementPtr = IRB1.CreateGEP(int32Type, count, index, "elementPtr");
+        Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 1);
+        IRB1.CreateStore(valueToStore, elementPtr);
+      }
+      
+    }
 
 
 
