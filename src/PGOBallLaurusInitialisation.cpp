@@ -60,10 +60,11 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
 
 
-
+    vector<BasicBlock*> exits;
     map<BasicBlock*,int> numpaths;
     map<pair<BasicBlock*, BasicBlock*>,int> val;
     
+    //Contains directed edges
     map<BasicBlock*, vector<BasicBlock*>> adj;
 
 
@@ -97,6 +98,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
       if(adj[BB].size() == 0){
         numpaths[BB] = 1;
+        exits.push_back(BB);
       }
 
       else{
@@ -154,13 +156,18 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     // Back-edges from leaf nodes to entry block has been included./////////
     ////////////////////////////////////////////////////////////////////////
 
+    //Since computation of numpaths has been done, we can add the back edges to the adj data structure
+
     //undirected_adj is the adjecency list for undirected graph, also including edges between leaf blocks and entry block
     unordered_map<BasicBlock*, vector<BasicBlock*>> undirected_adj;
 
     for(auto *BB : RPOT1){
       if(adj[BB].empty()){
+
+        //including the back edges from leaf blocks to entry block
         undirected_adj[BB].push_back(entry);
         undirected_adj[entry].push_back(BB);
+        adj[BB].push_back(entry);
 
         val[{BB, entry}] = 0;
       }
@@ -190,6 +197,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
       q.pop();
 
       for(auto neighbour : undirected_adj[curr]){
+
         if(!vis[neighbour]){
           vis[neighbour] = true;
           spanning_tree.push_back({curr, neighbour});
@@ -220,18 +228,28 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     //Restructuring the spanning_tree, such that each edge is according to the direction in CFG
     for(int i=0; i<spanning_tree.size(); i++){
-      bool flag = false;
+
       BasicBlock* BB1 = spanning_tree[i].first;
       BasicBlock* BB2 = spanning_tree[i].second;
 
-      for (BasicBlock *nextBB : successors(BB1)) {
+      if(BB1 == entry && adj[BB2].size()==1 && adj[BB2][0]==entry){
+        spanning_tree[i] = {BB2, BB1};
+        continue;
+      }
+
+      bool flag = false;
+
+      for (BasicBlock *nextBB : adj[BB1]) {
         if(nextBB == BB2){
           flag = true;
           break;
         }
       }
+      //if(!flag && BB1 == entry) spanning_tree[i] = 
 
       if(!flag) spanning_tree[i] = {BB2, BB1};
+      
+      
     }
 
     errs() << "Spanning tree after restructuring :" <<"\n";
@@ -249,10 +267,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     map<pair<BasicBlock*, BasicBlock*>, int> Inc;
 
     for(auto *BB : RPOT1){
-      if(adj[BB].empty()){
-        Inc[{BB, entry}] = 0;
-        continue;
-      }
 
       int n = adj[BB].size();
       for(int i=0; i<n; i++){
@@ -269,7 +283,6 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
  
     for(auto& it : Inc){
       errs() << (it.first).first->getName().str() <<"    "<<(it.first).second->getName().str()<<"    "<<(it.second)<<"\n";
-
     }
 
     errs() << "\n";
@@ -293,20 +306,176 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     errs() << "\n";
     errs() << "\n";
 
+
+
+
+
+
     
     Type *int32Type = Type::getInt32Ty(Ctx);
 
     BasicBlock::iterator IP = entry->getFirstInsertionPt();
     IRBuilder<NoFolder> IRB(&(*IP));
     Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), 3);
-    Value* arrayAlloc = IRB.CreateAlloca(int32Type, arraySizeValue, "intArray");
+
+    //Initiliasing count array with 0 values
+    Value* count = IRB.CreateAlloca(int32Type, arraySizeValue, "countArray");
     Value *initialValueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
 
     for(int i=0; i<3; i++){
       Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
-      Value *elementPtr = IRB.CreateGEP(int32Type, arrayAlloc, index, "elementPtr");
+      Value *elementPtr = IRB.CreateGEP(int32Type, count, index, "elementPtr");
       IRB.CreateStore(initialValueToStore, elementPtr);
     }
+
+    //Declaring the variable r
+    Value *r = IRB.CreateAlloca(int32Type, nullptr, "variable_r");
+
+
+    //The map maintains record of chords if they are instrumented or not
+    map<pair<BasicBlock*, BasicBlock*>, bool> Chord_instrumented;
+
+    for(auto *BB : RPOT1){
+      int n = adj[BB].size();
+      for(int i=0; i<n; i++){
+        Chord_instrumented[{BB, adj[BB][i]}] = false;
+      }
+    }
+
+    for(auto it : spanning_tree){
+      Chord_instrumented.erase({it.first, it.second});
+    }
+
+    
+
+
+    //The map contains details about edges and corresponding instrumentation
+
+    // 0 x => r = x;
+    // 1 x => r += x;
+    // 2 x => count[x]++;
+    // 3 x => count[r+x]++;
+    map<pair<BasicBlock*, BasicBlock* >, pair<int, int>> Instrumentation;
+
+
+    //Assumption : The entry block need not enter again in the queue in first loop.
+    //             The exit blocks need not enter again in the queue in the second loop.
+
+    queue<BasicBlock*> WS;
+    WS.push(entry);
+
+    while(!WS.empty()){
+      BasicBlock* v = WS.front();
+      WS.pop();
+
+      for(BasicBlock* w : adj[v]){
+        if(Inc.find({v, w}) != Inc.end()){
+          Instrumentation[{v, w}] = {0, Inc[{v, w}]};
+          Chord_instrumented[{v,w}] = true;
+        }
+        else{
+          bool onlyIncomingEdge = true;
+          for(BasicBlock* pred : predecessors(w)){
+            if(pred != v){
+              onlyIncomingEdge = false;
+              break;
+            }
+          }
+
+          if(onlyIncomingEdge){
+            WS.push(w);
+          }
+          else{
+            Instrumentation[{v,w}] = {0, 0};
+            Chord_instrumented[{v,w}] = true;
+          }
+        }
+      }
+    }
+
+
+
+    for(BasicBlock* BB : exits){
+      WS.push(BB);
+    }
+
+
+    while(!WS.empty()){
+
+      BasicBlock* w = WS.front();
+      WS.pop();
+
+      for(BasicBlock* v : predecessors(w)){
+        
+        if(Inc.find({v,w}) != Inc.end()){
+          if((Instrumentation.find({v,w}) != Instrumentation.end()) && (Instrumentation[{v,w}] == make_pair(0, Inc[{v,w}])) ){
+            Instrumentation[{v,w}] = {2, Inc[{v,w}]};
+            Chord_instrumented[{v,w}] = true;
+          }
+          else{
+            Instrumentation[{v,w}] = {3, Inc[{v,w}]};
+            Chord_instrumented[{v,w}] = true;
+          }
+        }
+        else{
+          bool onlyOutgoingEdge = true;
+          for(BasicBlock* succ : successors(v)){
+            if(succ != w){
+              onlyOutgoingEdge = false;
+              break;
+            }
+          }
+
+          if(onlyOutgoingEdge) WS.push(v);
+          else{
+            Instrumentation[{v,w}] = {3, 0};
+            Chord_instrumented[{v,w}] = true;
+          }
+        }
+
+
+      }
+
+
+    }
+
+    for(auto& it : Chord_instrumented){
+      if(it.second == false){
+        Instrumentation[it.first] = {1, Inc[{it.first}]};
+      }
+    }
+
+    errs() << "Instrumentations needed: "<<"\n\n";
+
+    for(auto& it : Instrumentation){
+      errs() << (it.first).first->getName().str() <<"    "<<(it.first).second->getName().str()<<"    "<<(it.second).first<<"   "<<(it.second).second<<"\n";
+    }
+    errs() << "\n";
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
