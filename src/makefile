@@ -28,13 +28,13 @@ build: $(source).cpp
 	$(CXX) $(CXXFLAGS) -shared $(source).cpp -o build/$(source).cpp.so $(LDFLAGS)
 
 test:
-	$(CXX) -fno-discard-value-names -c -emit-llvm -O1 -S example1.cpp -o example1.bc
-	${OPT} -p mem2reg,instnamer -S example1.bc -o original.ll
+	$(CXX) -fno-discard-value-names -c -emit-llvm -O1 -S example2.cpp -o example2.bc
+	${OPT} -p mem2reg,instnamer -S example2.bc -o original.ll
 
 runpass: test
 	echo "=== Building Tests ===" 
-	${OPT} -load-pass-plugin=build/$(source).cpp.so -passes='$(passname)' -S < example1.bc > modified.ll
-	rm -rf example1.bc
+	${OPT} -load-pass-plugin=build/$(source).cpp.so -passes='$(passname)' -S < example2.bc > modified.ll
+	rm -rf example2.bc
 
 visual: 
 	${OPT} -p dot-cfg --cfg-func-name=main original.ll -disable-output

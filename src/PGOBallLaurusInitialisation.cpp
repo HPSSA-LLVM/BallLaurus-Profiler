@@ -330,7 +330,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     //Declaring the variable r
     Value *r = IRB.CreateAlloca(int32Type, nullptr, "variable_r");
-    //IRB.CreateStore(initialValueToStore, r);
+    IRB.CreateStore(initialValueToStore, r);
 
 
     //The map maintains record of chords if they are instrumented or not
@@ -467,7 +467,8 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
     // }
 
 
-
+    
+    //Adding instrumentations to the CFG
 
     for(auto& it : Instrumentation){
       int task = it.second.first;
