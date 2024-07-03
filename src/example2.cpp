@@ -1,15 +1,21 @@
 #include <iostream>
 #include <stdio.h>
 
-int f(int a, int b){
-    if(a > b) return a;
-    return b;
-}
+int main(){
+    int i;
+    std::cin >> i;
 
-int main() {
-  int a = 9838, b = 88373;
+    if(i > 0){
+      if(i < 50){
+        i++;
+      }
+      else if(i > 100){
+        i--;
+      }
+    }
+    else{
+        i = i+2;
+    }
 
-  std::cout << f(a,b)<< std::endl;
-  std::cout << f(b,a)<< std::endl;
-  return 0;
-}
+    return 0;
+}    

@@ -316,13 +316,13 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
 
     BasicBlock::iterator IP = entry->getFirstInsertionPt();
     IRBuilder<NoFolder> IRB(&(*IP));
-    Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), 3);
+    Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), numpaths[entry]);
 
     //Initiliasing count array with 0 values
     Value* count = IRB.CreateAlloca(int32Type, arraySizeValue, "countArray");
     Value *initialValueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
 
-    for(int i=0; i<3; i++){
+    for(int i=0; i<numpaths[entry]; i++){
       Value* index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
       Value *elementPtr = IRB.CreateGEP(int32Type, count, index, "elementPtr");
       IRB.CreateStore(initialValueToStore, elementPtr);
@@ -501,7 +501,7 @@ struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
         IRB1.CreateStore(valueToStore, elementPtr);
       }
       
-    }
+     }
 
 
 
