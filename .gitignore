@@ -6,3 +6,9 @@
 *.so
 *.dll
 *.tar.gz
+*.out
+
+bin/*
+build/*
+pdfs/*
+.vscode/*

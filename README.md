@@ -2,9 +2,9 @@
 
 - [Efficient Path Profiling](https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.40.3040&rep=rep1&type=pdf)
 
-## LLVM Install 
+## LLVM Install
 
-This works with `clang-13` and below upto `clang-10`. 
+This works with `clang-13` and below upto `clang-10`.
 
 ```
 clang version 13.0.1 (https://github.com/llvm/llvm-project 75e33f71c2dae584b13a7d1186ae0a038ba98838)
@@ -35,10 +35,13 @@ $ cmake -G "Ninja" build \
 
 
 $ cd build && ninja -j10 all
+
 $ sudo ninja -j6 install
 ```
 
-## Build Instructions
+## Running an example.
+
+Change the example name in `Makefile`.
 
 ```bash
 $ make -j10 all
