@@ -21,11 +21,11 @@ ifdef VERBOSE
 .SILENT:
 endif
 
-.PHONY: test 
+.PHONY: test
 
 all: build test runpass visual execute
 
-build: src/$(source).cpp 
+build: src/$(source).cpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) -c src/$(source).cpp -o build/$(source).cpp.o
 	$(CXX) $(CXXFLAGS) -shared src/$(source).cpp -o build/$(source).cpp.so $(LDFLAGS)
@@ -36,10 +36,10 @@ test:
 	$(CXX) -S -emit-llvm $(CXXFLAGS) examples/$(example).cpp -o IRCode/LLCode/$(example).ll
 
 runpass: test
-	echo "=== Building Tests ===" 
+	echo "=== Building Tests ==="
 	${OPT} -load-pass-plugin=build/$(source).cpp.so -passes='$(passname)' -S < IRCode/bitcode/$(example).bc > IRCode/LLCode/$(example)_instrumented.ll
 
-visual: 
+visual:
 	mkdir -p pdfs
 	${OPT} -p dot-cfg --cfg-func-name=main IRCode/LLCode/$(example).ll -disable-output
 	mv .main.dot pdfs/$(example).original.dot
@@ -55,5 +55,5 @@ execute:
 	mkdir -p bin
 	$(CXX) $(CXXFLAGS) IRCode/LLCode/$(example)_instrumented.ll -o bin/$(example)_instrumented.out
 
-clean: 
-	rm -rf build/* bin/* IRCode/* pdfs/*
+clean:
+	rm -rf build bin IRCode pdfs
