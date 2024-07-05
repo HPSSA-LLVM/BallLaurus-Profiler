@@ -139,7 +139,7 @@ namespace
       // Back-edges from leaf nodes to entry block has been included./////////
       ////////////////////////////////////////////////////////////////////////
 
-      // Since computation of numpaths has been done, we can add the back edges to the adj data structure
+      // Since computation of numpaths has been done, we can add the back edges from exit block to entry block to the adj data structure
 
       // undirected_adj is the adjecency list for undirected graph, also including edges between leaf blocks and entry block
       unordered_map<BasicBlock *, vector<BasicBlock *>> undirected_adj;

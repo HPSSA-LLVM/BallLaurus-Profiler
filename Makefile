@@ -11,11 +11,11 @@ CXXFLAGS= `$(LLVM_CONFIG) --cppflags` -fPIC -fno-rtti -std=c++17 -O1
 LDFLAGS=`$(LLVM_CONFIG) --ldflags` -Wl,-znodelete
 
 # LLVM Pass
-source=PGOBallLaurusInitialisation
-passname=ball-larus-path-profiler
+source=PGOBackEdgeCase
+passname=back-edge
 
 # Example to run on.
-example=example2
+example=example11
 
 ifdef VERBOSE
 .SILENT:
