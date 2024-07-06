@@ -146,6 +146,7 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
 
 
       // Computing Numpaths for basicblocks, Val for edges
+      // Val contains edge pairs in correct directions
 
       map<BasicBlock*, int> numpaths;
       map<BasicBlock*, vector<pair<BasicBlock*, int>>> val;
@@ -186,11 +187,153 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
         errs() << "\n";
       }
 
-      // for(auto &it:numpaths){
-      //   errs() << it.first->getName().str() << "  " << it.second <<"\n";
-      // }
+      for(auto &it:numpaths){
+        errs() << it.first->getName().str() << "  " << it.second <<"\n";
+      }
 
       errs() <<"\n";
+
+
+
+      //Computing minimum spanning tree
+      //Adj2 is undirected adjacency list, contains dummy edges, back-edge from new exit block to entry block
+
+      unordered_map<BasicBlock *, vector<BasicBlock *>> undirected_adj;
+      //might contain same neighbour multiple times 
+
+      //Now adj1 contains back-edge from new exit block to entry block, all dummy edges
+      adj1[newExitBlock].push_back(entry);
+      val[newExitBlock].push_back({entry, 0});
+
+      for(auto* BB : RPOT2){
+        int n = adj1[BB].size();
+        
+        for(int i=0; i<n; i++){
+          undirected_adj[BB].push_back(adj1[BB][i]);
+          undirected_adj[adj1[BB][i]].push_back(BB);
+        }
+      }
+
+      unordered_map<BasicBlock*, bool> vis;
+      for(auto* BB : RPOT2){
+        vis[BB] = false;
+      }
+
+      // will have to make sure that back-edge (new exit block -> entry block) and dummy edges are part of spanning tree
+      // so that they don't become chord edges (which require instrumentation)
+
+      vector< pair<BasicBlock*, BasicBlock*> > spanning_tree;
+      queue<BasicBlock*> q;
+
+      spanning_tree.push_back({newExitBlock, entry});
+
+      vis[entry] = true;
+      vis[newExitBlock] = true;
+      q.push(entry);
+      q.push(newExitBlock);
+
+      for(auto it : tgt){
+        spanning_tree.push_back({entry, it});
+        q.push(it);
+        vis[it] = true;
+      }
+
+      for(auto it : src){
+        spanning_tree.push_back({it, newExitBlock});
+        q.push(it);
+        vis[it] = true;
+      }
+      
+  
+      while(!q.empty()){
+        BasicBlock* curr = q.front();
+        q.pop();
+
+        for(auto neighbour : undirected_adj[curr]){
+          if(!vis[neighbour]){
+            q.push(neighbour);
+            vis[neighbour] = true;
+            spanning_tree.push_back({curr, neighbour});
+          }
+        }
+      }
+
+
+      //Restructuring the pairs in spanning tree in accordance with the direction of edge
+
+      for (int i = 0; i < spanning_tree.size(); i++){
+
+        BasicBlock *BB1 = spanning_tree[i].first;
+        BasicBlock *BB2 = spanning_tree[i].second;
+
+        bool flag = false;
+
+        for (BasicBlock *nextBB : adj1[BB1]){
+          if (nextBB == BB2){
+            flag = true;
+            break;
+          }
+        }
+
+        if (!flag){
+          spanning_tree[i] = {BB2, BB1};
+        }  
+      }
+
+      errs() << "Spanning tree after restructuring :" << "\n";
+      errs() << "\n";
+
+      for (auto it : spanning_tree)
+      {
+        errs() << (it.first)->getName().str() << "   " << (it.second)->getName().str() << "\n";
+      }
+
+      errs() << "\n";
+      errs() << "\n";
+
+
+      //Computing Inc(e) for all chord edges
+      map<pair<BasicBlock*, BasicBlock*>, int> Inc;
+
+      vector<pair<BasicBlock*, BasicBlock*>> doubleEdge;
+
+      for(auto *BB : RPOT2){
+        int n = adj1[BB].size();
+
+        for(int i=0; i<n; i++){
+          if(Inc.find({BB, adj1[BB][i]}) != Inc.end()){
+            doubleEdge.push_back({BB, adj1[BB][i]});
+          }
+          Inc[{BB, adj1[BB][i]}] = 0;
+        }
+      }
+
+      for(auto it : spanning_tree){
+        Inc.erase(it);
+      }
+
+      for(auto it : doubleEdge){
+        Inc[it] = 0;
+      }
+
+      errs() << "Initial state of Inc(e)" << "\n";
+      errs() << "\n";
+
+      for (auto &it : Inc)
+      {
+        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+      }
+
+      errs() << "\n";
+      errs() << "\n";
+
+
+
+
+
+
+
+
 
 
 
@@ -225,6 +368,54 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
 
     return PreservedAnalyses::none();
   }
+
+  int Dir(pair<BasicBlock *, BasicBlock *> e, pair<BasicBlock *, BasicBlock *> f)
+  {
+      if (e.first == NULL && e.second == NULL)
+      {
+        return 1;
+      }
+      if (e.first == f.second || e.second == f.first)
+      {
+        return 1;
+      }
+      return -1;
+  }
+
+  void DFS(
+        int events,
+        BasicBlock *v,
+        pair<BasicBlock *, BasicBlock *> e,
+        map<pair<BasicBlock *, BasicBlock *>, int> &val,
+        map<pair<BasicBlock *, BasicBlock *>, int> &Inc,
+        vector<pair<BasicBlock *, BasicBlock *>> &spanning_tree)
+    {
+
+      for (auto f : spanning_tree)
+      {
+        if ((e != f) && v == f.second)
+        {
+          DFS(Dir(e, f) * events + val[f], f.first, f, val, Inc, spanning_tree);
+        }
+      }
+
+      for (auto f : spanning_tree)
+      {
+        if ((e != f) && v == f.first)
+        {
+          DFS(Dir(e, f) * events + val[f], f.second, f, val, Inc, spanning_tree);
+        }
+      }
+
+      for (auto &it : Inc)
+      {
+        pair<BasicBlock *, BasicBlock *> f = it.first;
+        if (v == f.first || v == f.second)
+        {
+          Inc[f] += Dir(e, f) * events;
+        }
+      }
+    }
 
 
   class Graph{
