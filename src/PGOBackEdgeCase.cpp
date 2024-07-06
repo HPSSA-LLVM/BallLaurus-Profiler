@@ -328,6 +328,60 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
       errs() << "\n";
 
 
+      // We need 2 additional data structure storing edge values of spanning tree and chord edges
+
+      map<pair<BasicBlock*, BasicBlock*>, int> spanning_tree_val;
+      map<pair<BasicBlock*, BasicBlock*>, int> chord_edge_val; 
+      
+      
+
+      for(auto &it : Inc){
+        BasicBlock* BB1 = it.first.first;
+        BasicBlock* BB2 = it.first.second;
+
+        bool found = false;
+
+        for(int i=0; i < val[BB1].size(); i++){
+
+          if(val[BB1][i].first == BB2 && !found){
+            chord_edge_val[{BB1,BB2}] = val[BB1][i].second;
+            found = true;
+          }
+          else{
+            spanning_tree_val[{BB1, val[BB1][i].first}] = val[BB1][i].second;
+          }
+
+        }
+
+      }
+
+
+      //Applying Bal94 algorithm to compute increment of chord edges.
+
+      DFS(0, entry, {NULL, NULL}, spanning_tree_val, Inc, spanning_tree);
+
+      for (auto &it : Inc)
+      {
+        Inc[it.first] += chord_edge_val[it.first];
+      }
+
+      errs() << "Final state of Inc(e)" << "\n";
+      errs() << "\n";
+
+      for (auto &it : Inc)
+      {
+        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+      }
+
+      errs() << "\n";
+      errs() << "\n";
+
+
+      
+
+
+
+
 
 
 
@@ -386,7 +440,7 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
         int events,
         BasicBlock *v,
         pair<BasicBlock *, BasicBlock *> e,
-        map<pair<BasicBlock *, BasicBlock *>, int> &val,
+        map<pair<BasicBlock *, BasicBlock *>, int> &spanning_tree_val,
         map<pair<BasicBlock *, BasicBlock *>, int> &Inc,
         vector<pair<BasicBlock *, BasicBlock *>> &spanning_tree)
     {
@@ -395,7 +449,7 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
       {
         if ((e != f) && v == f.second)
         {
-          DFS(Dir(e, f) * events + val[f], f.first, f, val, Inc, spanning_tree);
+          DFS(Dir(e, f) * events + spanning_tree_val[f], f.first, f, spanning_tree_val, Inc, spanning_tree);
         }
       }
 
@@ -403,7 +457,7 @@ struct BackedgeCFG : public PassInfoMixin<BackedgeCFG> {
       {
         if ((e != f) && v == f.first)
         {
-          DFS(Dir(e, f) * events + val[f], f.second, f, val, Inc, spanning_tree);
+          DFS(Dir(e, f) * events + spanning_tree_val[f], f.second, f, spanning_tree_val, Inc, spanning_tree);
         }
       }
 
