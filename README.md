@@ -6,7 +6,7 @@
 
 This works with `clang-13` and below upto `clang-10`.
 
-```
+```bash
 clang version 13.0.1 (https://github.com/llvm/llvm-project 75e33f71c2dae584b13a7d1186ae0a038ba98838)
 Target: x86_64-unknown-linux-gnu
 Thread model: posix
@@ -23,7 +23,7 @@ Selected multilib: .;@m64
 Found CUDA installation: /usr/local/cuda-11.8, version 11.2
 ```
 
-```
+```bash
 # Install ninja-build ninja and cmake first.
 $ cmake -G "Ninja" build \
   -DLLVM_ENABLE_PROJECTS="llvm;compiler-rt;clang;clang-tools-extra" \
@@ -46,3 +46,16 @@ Change the example name in `Makefile`.
 ```bash
 $ make -j10 all
 ```
+
+## Running LLVM-LIT Test. 
+
+```bash
+cmake -DCMAKE_C_COMPILER=$HOME/llvm-project/build/bin/clang \
+      -DCMAKE_CXX_COMPILER=$HOME/llvm-project/build/bin/clang++ \
+      -DTEST_SUITE_OPTIMIZER=ON \
+      -DTEST_SUITE_EXTRA_OPT_FLAGS="-load-pass-plugin $HOME/Documents/BallLaurus-Profiler/build/PGOBackEdgeCase.cpp.so  -passes=back-edge" \
+      -S ../llvm-test-suite -B .
+
+cmake --build . -- -j10
+```
+
