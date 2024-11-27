@@ -21,6 +21,21 @@ Candidate multilib: 32;@m32
 Candidate multilib: x32;@mx32
 Selected multilib: .;@m64
 Found CUDA installation: /usr/local/cuda-11.8, version 11.2
+
+OR
+
+clang version 19.0.0git (https://github.com/llvm/llvm-project.git 3496927edcd0685807351ba88a7e2cfb006e1c0d)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/slkd108/llvm-project/build/bin
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/10
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/8
+Found candidate GCC installation: /usr/lib/gcc/x86_64-linux-gnu/9
+Selected GCC installation: /usr/lib/gcc/x86_64-linux-gnu/10
+Candidate multilib: .;@m64
+Candidate multilib: 32;@m32
+Candidate multilib: x32;@mx32
+Selected multilib: .;@m64
 ```
 
 ```bash
