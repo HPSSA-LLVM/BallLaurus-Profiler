@@ -41,10 +41,11 @@ Selected multilib: .;@m64
 ```bash
 # Install ninja-build ninja and cmake first.
 $ cmake -G "Ninja" build \
-  -DLLVM_ENABLE_PROJECTS="llvm;compiler-rt;clang;clang-tools-extra" \
+  -DLLVM_ENABLE_PROJECTS="llvm;clang;clang-tools-extra" \
   -DCMAKE_BUILD_TYPE=Release \
   -DLLVM_ENABLE_ASSERTIONS=ON \
   -DLLVM_CCACHE_BUILD=OFF -DLLVM_BUILD_TESTS=ON \
+  -DLLVM_ENABLE_RUNTIMES="compiler-rt" \
   -DLLVM_INSTALL_UTILS=ON \
   -B build -S llvm
 
@@ -62,16 +63,32 @@ Change the example name in `Makefile`.
 $ make -j10 all
 ```
 
-## Running LLVM-LIT Test. 
+## Running LLVM-LIT Test.
+
+### Arbitrary Pass
 
 ```bash
 cmake -DCMAKE_C_COMPILER=$HOME/llvm-project/build/bin/clang \
       -DCMAKE_CXX_COMPILER=$HOME/llvm-project/build/bin/clang++ \
-      -DTEST_SUITE_EXTRA_C_FLAGS="-Xclang -load -Xclang $HOME/Documents/BallLaurus-Profiler/build/PGOBackEdgeCase.cpp.so -fprofile-instr-generate -fcoverage-mapping -rtlib=compiler-rt -lgcc_s -lgcc" \
-      -DTEST_SUITE_EXTRA_CXX_FLAGS="-Xclang -load -Xclang $HOME/Documents/BallLaurus-Profiler/build/PGOBackEdgeCase.cpp.so -rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_EXTRA_C_FLAGS="-emit-llvm -rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_EXTRA_CXX_FLAGS="-emit-llvm -rtlib=compiler-rt -lgcc_s -lgcc" \
       -DTEST_SUITE_COLLECT_STATS=ON \
-      -S ../llvm-test-suite -B .
+      -DTEST_SUITE_PROFILE_GENERATE=OFF \
+      -S ../test-suite -B .
 
 cmake --build . -- -j10
 ```
 
+### Baseline
+
+```bash
+cmake -DCMAKE_C_COMPILER=$HOME/llvm-project/build/bin/clang \
+      -DCMAKE_CXX_COMPILER=$HOME/llvm-project/build/bin/clang++ \
+      -DTEST_SUITE_EXTRA_C_FLAGS="-rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_EXTRA_CXX_FLAGS="-rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_COLLECT_STATS=ON \
+      -DTEST_SUITE_PROFILE_GENERATE=OFF \
+      -S ../test-suite -B .
+
+cmake --build . -- -j10
+```

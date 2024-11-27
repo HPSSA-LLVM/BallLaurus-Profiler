@@ -11,8 +11,8 @@ CXXFLAGS= `$(LLVM_CONFIG) --cppflags` -fPIC -fno-rtti -std=c++17 -O1
 LDFLAGS=`$(LLVM_CONFIG) --ldflags` -Wl,-znodelete
 
 # LLVM Pass
-source=PGOBackEdgeCase
-passname=back-edge
+source=SimplePass
+passname=instnamepass
 
 # Example to run on.
 example=example11
