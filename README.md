@@ -67,8 +67,9 @@ $ make -j10 all
 ```bash
 cmake -DCMAKE_C_COMPILER=$HOME/llvm-project/build/bin/clang \
       -DCMAKE_CXX_COMPILER=$HOME/llvm-project/build/bin/clang++ \
-      -DTEST_SUITE_OPTIMIZER=ON \
-      -DTEST_SUITE_EXTRA_OPT_FLAGS="-load-pass-plugin $HOME/Documents/BallLaurus-Profiler/build/PGOBackEdgeCase.cpp.so  -passes=back-edge" \
+      -DTEST_SUITE_EXTRA_C_FLAGS="-Xclang -load -Xclang $HOME/Documents/BallLaurus-Profiler/build/PGOBackEdgeCase.cpp.so -fprofile-instr-generate -fcoverage-mapping -rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_EXTRA_CXX_FLAGS="-Xclang -load -Xclang $HOME/Documents/BallLaurus-Profiler/build/PGOBackEdgeCase.cpp.so -rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_COLLECT_STATS=ON \
       -S ../llvm-test-suite -B .
 
 cmake --build . -- -j10
