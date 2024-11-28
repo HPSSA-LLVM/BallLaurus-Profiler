@@ -3,7 +3,8 @@
 
 int retval() { return rand() % 5; }
 
-int main() {
+int main()
+{
   int a = 9838, b = 88373;
   a = retval();
   b = retval();

@@ -70,13 +70,14 @@ $ make -j10 all
 ```bash
 cmake -DCMAKE_C_COMPILER=$HOME/llvm-project/build/bin/clang \
       -DCMAKE_CXX_COMPILER=$HOME/llvm-project/build/bin/clang++ \
-      -DTEST_SUITE_EXTRA_C_FLAGS="-emit-llvm -rtlib=compiler-rt -lgcc_s -lgcc" \
-      -DTEST_SUITE_EXTRA_CXX_FLAGS="-emit-llvm -rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_EXTRA_C_FLAGS="-fpass-plugin=$HOME/Documents/llvm-workdir/BallLaurus-Profiler/build/SimplePass.cpp.so -rtlib=compiler-rt -lgcc_s -lgcc" \
+      -DTEST_SUITE_EXTRA_CXX_FLAGS="-fpass-plugin=$HOME/Documents/llvm-workdir/BallLaurus-Profiler/build/SimplePass.cpp.so -rtlib=compiler-rt -lgcc_s -lgcc" \
       -DTEST_SUITE_COLLECT_STATS=ON \
       -DTEST_SUITE_PROFILE_GENERATE=OFF \
       -S ../test-suite -B .
 
 cmake --build . -- -j10
+$HOME/llvm-project/build/bin/llvm-lit -v -j10 -o custom_results.json .
 ```
 
 ### Baseline
@@ -91,4 +92,5 @@ cmake -DCMAKE_C_COMPILER=$HOME/llvm-project/build/bin/clang \
       -S ../test-suite -B .
 
 cmake --build . -- -j10
+$HOME/llvm-project/build/bin/llvm-lit -v -j10 -o baseline_results.json .
 ```

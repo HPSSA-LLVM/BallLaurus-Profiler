@@ -12,10 +12,10 @@ LDFLAGS=`$(LLVM_CONFIG) --ldflags` -Wl,-znodelete
 
 # LLVM Pass
 source=SimplePass
-passname=instnamepass
+passname=hello-new-pm
 
 # Example to run on.
-example=example11
+example=example1
 
 ifdef VERBOSE
 .SILENT:
