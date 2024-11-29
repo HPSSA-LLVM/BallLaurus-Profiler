@@ -179,7 +179,10 @@ namespace
                 if (isa<ReturnInst>(BB->getTerminator()))
                 {
                     Builder.SetInsertPoint(BB->getTerminator());
-                    Function *ReportFunc = cast<Function>(M->getOrInsertFunction("report_path_counts", FunctionType::get(Type::getVoidTy(Context), false)).getCallee());
+                    Function *ReportFunc = cast<Function>(
+                        M->getOrInsertFunction(
+                             "report_path_counts", FunctionType::get(Type::getVoidTy(Context), false))
+                            .getCallee());
                     Builder.CreateCall(ReportFunc);
                 }
             }
@@ -202,7 +205,8 @@ llvm::PassPluginLibraryInfo getBallLarusPathProfilingPluginInfo()
 {
     return {LLVM_PLUGIN_API_VERSION, "BallLarusPathProfiling", LLVM_VERSION_STRING, [](PassBuilder &PB)
             {
-                PB.registerPipelineParsingCallback([](StringRef Name, FunctionPassManager &FPM, ArrayRef<PassBuilder::PipelineElement>)
+                PB.registerPipelineParsingCallback([](
+                                                       StringRef Name, FunctionPassManager &FPM, ArrayRef<PassBuilder::PipelineElement>)
                                                    {
                     if (Name == "ball-larus-path-profiler") {
                         FPM.addPass(BallLarusPathProfiling());
@@ -217,18 +221,18 @@ extern "C" LLVM_ATTRIBUTE_WEAK ::llvm::PassPluginLibraryInfo llvmGetPassPluginIn
     return getBallLarusPathProfilingPluginInfo();
 }
 
-// Report path counts function
-extern "C"
-{
-    int PathCounters[1024];           // Example size, should be properly set in real usage
-    const int PathCounterSize = 1024; // Example size, should match PathCounters
+// // Report path counts function
+// extern "C"
+// {
+//     int PathCounters[1024];           // Example size, should be properly set in real usage
+//     const int PathCounterSize = 1024; // Example size, should match PathCounters
 
-    void report_path_counts()
-    {
-        std::cout << "Path Counts:" << std::endl;
-        for (int i = 0; i < PathCounterSize; ++i)
-        {
-            std::cout << "Path " << i << ": " << PathCounters[i] << std::endl;
-        }
-    }
-}
+//     void report_path_counts()
+//     {
+//         std::cout << "Path Counts:" << std::endl;
+//         for (int i = 0; i < PathCounterSize; ++i)
+//         {
+//             std::cout << "Path " << i << ": " << PathCounters[i] << std::endl;
+//         }
+//     }
+// }

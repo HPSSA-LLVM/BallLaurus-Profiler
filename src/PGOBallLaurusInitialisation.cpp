@@ -117,7 +117,8 @@ namespace
 
       for (auto &it : val)
       {
-        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    " << (it.second) << "\n";
       }
 
       errs() << "\n";
@@ -139,9 +140,10 @@ namespace
       // Back-edges from leaf nodes to entry block has been included./////////
       ////////////////////////////////////////////////////////////////////////
 
-      // Since computation of numpaths has been done, we can add the back edges from exit block to entry block to the adj data structure
-
-      // undirected_adj is the adjecency list for undirected graph, also including edges between leaf blocks and entry block
+      // Since computation of numpaths has been done, we can add the back edges
+      // from exit block to entry block to the adj data structure
+      // undirected_adj is the adjecency list for undirected graph,
+      // also including edges between leaf blocks and entry block
       unordered_map<BasicBlock *, vector<BasicBlock *>> undirected_adj;
 
       for (auto *BB : RPOT1)
@@ -201,7 +203,8 @@ namespace
 
       for (auto it : spanning_tree)
       {
-        errs() << (it.first)->getName().str() << "   " << (it.second)->getName().str() << "\n";
+        errs() << (it.first)->getName().str() << "   "
+               << (it.second)->getName().str() << "\n";
       }
 
       errs() << "\n";
@@ -234,7 +237,6 @@ namespace
             break;
           }
         }
-        // if(!flag && BB1 == entry) spanning_tree[i] =
 
         if (!flag)
           spanning_tree[i] = {BB2, BB1};
@@ -274,7 +276,8 @@ namespace
 
       for (auto &it : Inc)
       {
-        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    " << (it.second) << "\n";
       }
 
       errs() << "\n";
@@ -291,7 +294,8 @@ namespace
 
       for (auto &it : Inc)
       {
-        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    " << (it.second) << "\n";
       }
 
       errs() << "\n";
@@ -402,7 +406,8 @@ namespace
 
           if (Inc.find({v, w}) != Inc.end())
           {
-            if ((Instrumentation.find({v, w}) != Instrumentation.end()) && (Instrumentation[{v, w}] == make_pair(0, Inc[{v, w}])))
+            if ((Instrumentation.find({v, w}) != Instrumentation.end()) &&
+                (Instrumentation[{v, w}] == make_pair(0, Inc[{v, w}])))
             {
               Instrumentation[{v, w}] = {2, Inc[{v, w}]};
               Chord_instrumented[{v, w}] = true;
@@ -448,25 +453,13 @@ namespace
 
       for (auto &it : Instrumentation)
       {
-        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second).first << "   " << (it.second).second << "\n";
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    "
+               << (it.second).first << "   " << (it.second).second << "\n";
       }
       errs() << "\n";
 
-      // for(BasicBlock* succ : successors(entry)){
-      //   BasicBlock::iterator IP1 = succ->getFirstInsertionPt();
-      //   IRBuilder<NoFolder> IRB1(&(*IP1));
-
-      //   Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
-
-      //   // Increment the value by 1
-      //   Value *incrementedValue = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), 1), "incremented_r");
-
-      //   // Store the incremented value back to the variable
-      //   IRB1.CreateStore(incrementedValue, r);
-      // }
-
       // Adding instrumentations to the CFG
-
       for (auto &it : Instrumentation)
       {
         int task = it.second.first;
@@ -484,7 +477,8 @@ namespace
         else if (task == 1)
         {
           Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
-          Value *incrementedValue = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), x), "incremented_r");
+          Value *incrementedValue = IRB1.CreateAdd(loadedValue,
+                                                   ConstantInt::get(Type::getInt32Ty(Ctx), x), "incremented_r");
           IRB1.CreateStore(incrementedValue, r);
         }
         else if (task == 2)
@@ -560,9 +554,10 @@ namespace
   };
 } // namespace
 
-// Registering the pass.
-extern "C" ::llvm::PassPluginLibraryInfo LLVM_ATTRIBUTE_WEAK
-llvmGetPassPluginInfo()
+//-----------------------------------------------------------------------------
+// New PM Registration
+//-----------------------------------------------------------------------------
+llvm::PassPluginLibraryInfo PGOBallLaurusInitialization()
 {
   return {LLVM_PLUGIN_API_VERSION, "ModifyBuildCFG", "v0.1",
           [](PassBuilder &PB)
@@ -571,7 +566,7 @@ llvmGetPassPluginInfo()
                 [](StringRef Name, FunctionPassManager &FPM,
                    ArrayRef<PassBuilder::PipelineElement>)
                 {
-                  if (Name == "ball-larus-path-profiler")
+                  if (Name == "blprofiler")
                   {
                     FPM.addPass(ModifyBuildCFG());
                     return true;
@@ -581,219 +576,11 @@ llvmGetPassPluginInfo()
           }};
 }
 
-// #include "llvm/Analysis/CFG.h"
-// #include "llvm/Analysis/DomTreeUpdater.h"
-// #include "llvm/Analysis/PostDominators.h"
-// #include "llvm/IR/IRBuilder.h"
-// #include "llvm/IR/InstIterator.h"
-// #include "llvm/IR/InstrTypes.h"
-// #include "llvm/IR/Instruction.h"
-// #include "llvm/IR/Instructions.h"
-// #include "llvm/IR/LLVMContext.h"
-// #include "llvm/IR/Module.h"
-// #include "llvm/IR/NoFolder.h"
-// #include "llvm/IR/PassManager.h"
-// #include "llvm/Passes/PassBuilder.h"
-// #include "llvm/Passes/PassPlugin.h"
-// #include "llvm/Support/raw_ostream.h"
-// #include "llvm/Transforms/Utils/BasicBlockUtils.h"
-
-// // only needed for printing
-// #include <assert.h>
-// #include <iostream>
-// #include <bits/stdc++.h>
-
-// using namespace llvm;
-// using namespace std;
-
-// namespace {
-
-// struct ModifyBuildCFG : public PassInfoMixin<ModifyBuildCFG> {
-
-//   PreservedAnalyses run(Function &F, FunctionAnalysisManager &FAM) {
-//     if (F.getName() != "main")
-//       return PreservedAnalyses::all();
-
-//     LLVMContext &Ctx = F.getContext();
-
-//     map<BasicBlock*, int> numpaths;
-//     map<pair<BasicBlock*, BasicBlock*>, int> val;
-//     map<BasicBlock*, vector<BasicBlock*>> adj;
-
-//     ReversePostOrderTraversal<Function *> RPOT1(&F);
-
-//     BasicBlock* entry = &F.getEntryBlock();
-
-//     for (auto *BB : RPOT1) {
-//       numpaths[BB] = 0;
-//       vector<BasicBlock*> temp;
-
-//       for (BasicBlock *nextBB : successors(BB)) {
-//         val[{BB, nextBB}] = 0;
-//         temp.push_back(nextBB);
-//       }
-
-//       adj[BB] = temp;
-//     }
-
-//     reverse(RPOT1.begin(), RPOT1.end());
-
-//     for (auto *BB : RPOT1) {
-//       if (adj[BB].size() == 0) {
-//         numpaths[BB] = 1;
-//       } else {
-//         numpaths[BB] = 0;
-//         for (auto nextBB : adj[BB]) {
-//           val[{BB, nextBB}] = numpaths[BB];
-//           numpaths[BB] += numpaths[nextBB];
-//         }
-//       }
-//     }
-
-//     errs() << "\n";
-//     for (auto &it : val) {
-//       errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
-//     }
-//     errs() << "\n";
-//     for (auto &it : numpaths) {
-//       errs() << (it.first)->getName().str() << "   " << it.second << "\n";
-//     }
-//     errs() << "\n";
-
-//     // Computing spanning tree
-//     unordered_map<BasicBlock*, vector<BasicBlock*>> undirected_adj;
-//     for (auto *BB : RPOT1) {
-//       if (adj[BB].empty()) {
-//         undirected_adj[BB].push_back(entry);
-//         undirected_adj[entry].push_back(BB);
-//       }
-
-//       for (auto neighbour : adj[BB]) {
-//         undirected_adj[BB].push_back(neighbour);
-//         undirected_adj[neighbour].push_back(BB);
-//       }
-//     }
-
-//     unordered_map<BasicBlock*, bool> vis;
-//     for (auto *BB : RPOT1) {
-//       vis[BB] = false;
-//     }
-//     vis[entry] = true;
-
-//     queue<BasicBlock*> q;
-//     q.push(entry);
-
-//     vector<pair<BasicBlock*, BasicBlock*>> spanning_tree;
-
-//     while (!q.empty()) {
-//       BasicBlock* curr = q.front();
-//       q.pop();
-
-//       for (auto neighbour : undirected_adj[curr]) {
-//         if (!vis[neighbour]) {
-//           vis[neighbour] = true;
-//           spanning_tree.push_back({curr, neighbour});
-//           q.push(neighbour);
-//         }
-//       }
-//     }
-
-//     errs() << "Spanning tree:\n";
-//     for (auto it : spanning_tree) {
-//       errs() << (it.first)->getName().str() << "   " << (it.second)->getName().str() << "\n";
-//     }
-//     errs() << "\n";
-
-//     // Define and apply the recursive function
-//     map<pair<BasicBlock*, BasicBlock*>, int> Increment;
-
-//     computeIncrement(F, adj, spanning_tree, val, Increment);
-
-//     errs() << "Increments:\n";
-//     for (auto &inc : Increment) {
-//       errs() << inc.first.first->getName().str() << " -> " << inc.first.second->getName().str() << " = " << inc.second << "\n";
-//     }
-
-//     return PreservedAnalyses::none();
-//   }
-
-//   // Static functions to support DFS
-//   static int Dir(pair<BasicBlock*, BasicBlock*> e, pair<BasicBlock*, BasicBlock*> f) {
-//     if (e.first == nullptr && e.second == nullptr) {
-//       return 1;
-//     }
-//     if (e.first == f.second || e.second == f.first) {
-//       return 1;
-//     }
-//     return -1;
-//   }
-
-//   static void DFS(int events, BasicBlock* v, pair<BasicBlock*, BasicBlock*> e,
-//                   map<pair<BasicBlock*, BasicBlock*>, int> &Events,
-//                   map<pair<BasicBlock*, BasicBlock*>, int> &Increment,
-//                   vector<pair<BasicBlock*, BasicBlock*>> &T,
-//                   map<BasicBlock*, vector<BasicBlock*>> &adjList) {
-
-//     for (auto &f : T) {
-//       if (f != e && (v == f.second || v == f.first)) {
-//         BasicBlock* nextV = (v == f.second) ? f.first : f.second;
-//         DFS(Dir(e, f) * events + Events[f], nextV, f, Events, Increment, T, adjList);
-//       }
-//     }
-
-//     for (auto &adj : adjList[v]) {
-//       pair<BasicBlock*, BasicBlock*> f = make_pair(v, adj);
-//       if (find(T.begin(), T.end(), f) == T.end() && find(T.begin(), T.end(), make_pair(adj, v)) == T.end()) {
-//         Increment[f] += events * Dir(e, f);
-//       }
-//     }
-//   }
-
-//   static void computeIncrement(Function &F,
-//                                map<BasicBlock*, vector<BasicBlock*>> &adjList,
-//                                vector<pair<BasicBlock*, BasicBlock*>> &T,
-//                                map<pair<BasicBlock*, BasicBlock*>, int> &Events,
-//                                map<pair<BasicBlock*, BasicBlock*>, int> &Increment) {
-//     // Initialize Increment for non-tree edges
-//     for (auto &adj : adjList) {
-//       for (auto &neigh : adj.second) {
-//         pair<BasicBlock*, BasicBlock*> edge = make_pair(adj.first, neigh);
-//         if (find(T.begin(), T.end(), edge) == T.end() && find(T.begin(), T.end(), make_pair(neigh, adj.first)) == T.end()) {
-//           Increment[edge] = 0;
-//         }
-//       }
-//     }
-
-//     // Start DFS from the root (assuming entry block as the root)
-//     BasicBlock* root = &F.getEntryBlock();
-//     DFS(0, root, make_pair(nullptr, nullptr), Events, Increment, T, adjList);
-
-//     // Finalize Increment for non-tree edges
-//     for (auto &adj : adjList) {
-//       for (auto &neigh : adj.second) {
-//         pair<BasicBlock*, BasicBlock*> edge = make_pair(adj.first, neigh);
-//         if (find(T.begin(), T.end(), edge) == T.end() && find(T.begin(), T.end(), make_pair(neigh, adj.first)) == T.end()) {
-//           Increment[edge] += Events[edge];
-//         }
-//       }
-//     }
-//   }
-// };
-// } // namespace
-
-// // Registering the pass
-// extern "C" ::llvm::PassPluginLibraryInfo LLVM_ATTRIBUTE_WEAK
-// llvmGetPassPluginInfo() {
-//   return {LLVM_PLUGIN_API_VERSION, "ModifyBuildCFG", "v0.1",
-//           [](PassBuilder &PB) {
-//             PB.registerPipelineParsingCallback(
-//                 [](StringRef Name, FunctionPassManager &FPM,
-//                    ArrayRef<PassBuilder::PipelineElement>) {
-//                   if (Name == "numpath") {
-//                     FPM.addPass(ModifyBuildCFG());
-//                     return true;
-//                   }
-//                   return false;
-//                 });
-//           }};
-// }
+// This is the core interface for pass plugins. It guarantees that 'opt' will
+// be able to recognize HelloPass when added to the pass pipeline on the
+// command line, i.e. via '-passes=hello'
+extern "C" LLVM_ATTRIBUTE_WEAK ::llvm::PassPluginLibraryInfo
+llvmGetPassPluginInfo()
+{
+  return PGOBallLaurusInitialization();
+}
