@@ -11,6 +11,8 @@ int main()
 
   a = a + b;
   b = b + 2938;
+  a = b + 2 * a;
+  b = b + a * b;
 
   std::cout << a << std::endl;
   return 0;

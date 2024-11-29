@@ -1,17 +1,17 @@
 # Modify this based on where you cloned and build llvm,
-BUILD_PATH=${HOME}/llvm-project
+BUILD_PATH=${HOME}/llvm-project/build
 
 # Binaries.
-LLVM_CONFIG=${BUILD_PATH}/build/bin/llvm-config
-CXX=${BUILD_PATH}/build/bin/clang++
-OPT=${BUILD_PATH}/build/bin/opt
+LLVM_CONFIG=${BUILD_PATH}/bin/llvm-config
+CXX=${BUILD_PATH}/bin/clang++
+OPT=${BUILD_PATH}/bin/opt
 
 # Flags
 CXXFLAGS= `$(LLVM_CONFIG) --cppflags` -fPIC -fno-rtti -std=c++17 -O1
 LDFLAGS=`$(LLVM_CONFIG) --ldflags` -Wl,-znodelete
 
 # LLVM Pass
-source=SimplePass
+source=libSimplePass
 passname=hello-new-pm
 
 # Example to run on.
@@ -23,12 +23,7 @@ endif
 
 .PHONY: test
 
-all: build test runpass visual execute
-
-build: src/$(source).cpp
-	mkdir -p build
-	$(CXX) $(CXXFLAGS) -c src/$(source).cpp -o build/$(source).cpp.o
-	$(CXX) $(CXXFLAGS) -shared src/$(source).cpp -o build/$(source).cpp.so $(LDFLAGS)
+all: test runpass visual execute
 
 test:
 	mkdir -p IRCode/bitcode IRCode/LLCode
@@ -37,7 +32,7 @@ test:
 
 runpass: test
 	echo "=== Building Tests ==="
-	${OPT} -load-pass-plugin=build/$(source).cpp.so -passes='$(passname)' -S < IRCode/bitcode/$(example).bc > IRCode/LLCode/$(example)_instrumented.ll
+	${OPT} -load-pass-plugin=build/src/$(source).so -passes='$(passname)' -S < IRCode/bitcode/$(example).bc > IRCode/LLCode/$(example)_instrumented.ll
 
 visual:
 	mkdir -p pdfs

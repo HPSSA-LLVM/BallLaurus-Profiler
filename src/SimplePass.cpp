@@ -58,16 +58,6 @@ static cl::opt<bool> ClTestArgument(
 // everything in an anonymous namespace.
 namespace
 {
-
-    // This method implements what the pass does
-    void visitor(Function &F)
-    {
-        errs() << "Hello from: " << F.getName() << "\n";
-        errs() << "  number of arguments: " << F.arg_size() << "\n";
-        if (ClTestArgument)
-            errs() << "ClTestArgument is enabled!\n";
-    }
-
     // New PM implementation
     struct HelloPass : PassInfoMixin<HelloPass>
     {
@@ -75,8 +65,6 @@ namespace
         // corresponding pass manager (to be queried if need be)
         PreservedAnalyses run(Function &F, FunctionAnalysisManager &)
         {
-            errs() << "I'm a function!\n";
-            visitor(F);
             int found = 0;
             LLVMContext &Ctx = F.getContext();
             Instruction *binop = nullptr;
@@ -113,10 +101,10 @@ namespace
                 Value *op2 = ConstantInt::get(Type::getInt32Ty(Ctx), 534);
                 Value *newInst = Builder.CreateMul(op1, op2, "mul_1");
 
-                // binop->replaceAllUsesWith(newInst);
-                // binop->eraseFromParent();
+                binop->replaceAllUsesWith(newInst);
+                binop->eraseFromParent();
             }
-            return PreservedAnalyses::all();
+            return PreservedAnalyses::none();
         }
     };
 } // namespace

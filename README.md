@@ -58,9 +58,12 @@ $ sudo ninja -j6 install
 ## Running an example.
 
 Change the example name in `Makefile`.
+Building the passes and plugins with CMAKE.
 
 ```bash
-$ make -j10 all
+$ cmake -DLT_LLVM_INSTALL_DIR=${HOME}/llvm-project/build -B build
+$ cd build
+$ cmake --build . -- -j10
 ```
 
 ## Running LLVM-LIT Test.
