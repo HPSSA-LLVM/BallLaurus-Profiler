@@ -34,28 +34,7 @@ namespace
       if (F.getName() != "main")
         return PreservedAnalyses::all();
 
-      // // What precursors/pre-passes are needed. Define.
-      // LoopInfo &getLI = FAM.getResult<llvm::LoopAnalysis>(F);
-      // DominatorTree &DT = FAM.getResult<DominatorTreeAnalysis>(F);
-      // PostDominatorTree &PDT = FAM.getResult<PostDominatorTreeAnalysis>(F);
-
-      // /**
-      //  * @brief Loop Info Analysis
-      //  */
-      // if (getLI.empty())
-      //   std::cout << "No Loops ! \n\n";
-      // else
-      //   getLI.print(errs());
-
-      // /**
-      //  * @brief Print Dominator Tree to llvm::errs()
-      //  */
-      // DT.print(errs());
-
-      // What we intend do do in the pass starts here.
-
       LLVMContext &Ctx = F.getContext();
-
       vector<BasicBlock *> exits;
       map<BasicBlock *, int> numpaths;
       map<pair<BasicBlock *, BasicBlock *>, int> val;
@@ -64,8 +43,6 @@ namespace
       map<BasicBlock *, vector<BasicBlock *>> adj;
 
       ReversePostOrderTraversal<Function *> RPOT1(&F);
-      // reverse(RPOT1.begin(), RPOT1.end());
-
       BasicBlock *entry;
 
       for (auto *BB : RPOT1)
