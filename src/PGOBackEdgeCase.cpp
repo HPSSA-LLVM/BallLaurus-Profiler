@@ -95,7 +95,8 @@ namespace
       // The adjecency list is designed to store multiple edges between same basic blocks.
       // The next neighbour can be repeated for any particular basic block.
       // This adjacency list doesn't contain back-edges(loop back-edge).
-      // This adjacency list contains dummy edges from targets of back-edge to entry block and from source of back-edge to exit block.
+      // This adjacency list contains dummy edges from targets of back-edge to
+      // entry block and from source of back-edge to exit block.
 
       map<BasicBlock *, vector<BasicBlock *>> adj1;
 
@@ -236,7 +237,8 @@ namespace
         vis[BB] = false;
       }
 
-      // will have to make sure that back-edge (new exit block -> entry block) and dummy edges are part of spanning tree
+      // will have to make sure that back-edge (new exit block -> entry block) and
+      // dummy edges are part of spanning tree
       // so that they don't become chord edges (which require instrumentation)
 
       vector<pair<BasicBlock *, BasicBlock *>> spanning_tree;
@@ -349,7 +351,8 @@ namespace
 
       for (auto &it : Inc)
       {
-        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    " << (it.second) << "\n";
       }
 
       errs() << "\n";
@@ -396,7 +399,8 @@ namespace
 
       for (auto &it : Inc)
       {
-        errs() << (it.first).first->getName().str() << "    " << (it.first).second->getName().str() << "    " << (it.second) << "\n";
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    " << (it.second) << "\n";
       }
 
       errs() << "\n";
@@ -484,12 +488,6 @@ namespace
             traverse_dfs(BB);
           }
         }
-
-        // for(auto *BB : RPOT){
-        //   errs() << BB->getName().str() << "\n";
-        //   errs() << startTime[BB] << "  ";
-        //   errs() << endTime[BB] << "\n";
-        // }
 
         for (auto *BB : RPOT)
         {

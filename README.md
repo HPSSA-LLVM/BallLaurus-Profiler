@@ -58,10 +58,11 @@ $ sudo ninja -j6 install
 ## Running an example.
 
 Change the example name in `Makefile`.
-Building the passes and plugins with CMAKE.
+Building the passes and plugins with CMAKE. Creates a `.so` file for each pass as plugin.
 
 ```bash
-$ cmake -DLT_LLVM_INSTALL_DIR=${HOME}/llvm-project/build -B build
+$ rm -rf build
+$ cmake -DLT_LLVM_INSTALL_DIR=${HOME}/llvm-project/build -DCMAKE_BUILD_TYPE=Release -S . -B build;
 $ cd build
 $ cmake --build . -- -j10
 ```

@@ -1,10 +1,14 @@
 # THE LIST OF PLUGINS AND THE CORRESPONDING SOURCE FILES
 # ======================================================
-set(BALL_LAURUS_PLUGINS
-    SimplePass
-    PGOCounterProfiler
-    PGOProfileReader
-    )
+set(
+  BALL_LAURUS_PLUGINS
+  SimplePass
+  PGOCounterProfiler
+  PGOProfileReader
+  PGOBackEdgeCase
+  PGOBallLaurusInitialisation
+  PGOBallLaurusProfiler
+)
 
 set(SimplePass_SOURCES
   SimplePass.cpp)
@@ -12,6 +16,14 @@ set(PGOCounterProfiler_SOURCES
   PGOCounterProfiler.cpp)
 set(PGOProfileReader_SOURCES
   PGOProfileReader.cpp)
+
+  set(PGOBackEdgeCase_SOURCES
+  PGOBackEdgeCase.cpp)
+set(PGOBallLaurusInitialisation_SOURCES
+  PGOBallLaurusInitialisation.cpp)
+set(PGOBallLaurusProfiler_SOURCES
+  PGOBallLaurusProfiler.cpp)
+
 # CONFIGURE THE PLUGIN LIBRARIES
 # ==============================
 foreach( plugin ${BALL_LAURUS_PLUGINS} )
