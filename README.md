@@ -41,10 +41,11 @@ Selected multilib: .;@m64
 ```bash
 # Install ninja-build ninja and cmake first.
 $ cmake -G "Ninja" build \
-  -DLLVM_ENABLE_PROJECTS="llvm;clang;clang-tools-extra" \
+  -DLLVM_ENABLE_PROJECTS="llvm;clang;clang-tools-extra;polly" \
   -DCMAKE_BUILD_TYPE=Release \
   -DLLVM_ENABLE_ASSERTIONS=ON \
-  -DLLVM_CCACHE_BUILD=OFF -DLLVM_BUILD_TESTS=ON \
+  -DLLVM_CCACHE_BUILD=OFF \
+  -DLLVM_BUILD_TESTS=ON \
   -DLLVM_ENABLE_RUNTIMES="compiler-rt" \
   -DLLVM_INSTALL_UTILS=ON \
   -B build -S llvm
