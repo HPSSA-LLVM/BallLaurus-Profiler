@@ -406,6 +406,205 @@ namespace
       errs() << "\n";
       errs() << "\n";
 
+      Type *int32Type = Type::getInt32Ty(Ctx);
+
+      BasicBlock::iterator IP = entry->getFirstInsertionPt();
+      IRBuilder<NoFolder> IRB(&(*IP));
+      Value *arraySizeValue = ConstantInt::get(Type::getInt32Ty(Ctx), numpaths[entry]);
+
+      // Initiliasing count array with 0 values
+      Value *count = IRB.CreateAlloca(int32Type, arraySizeValue, "countArray");
+      Value *initialValueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 0);
+
+      for (int i = 0; i < numpaths[entry]; i++)
+      {
+        Value *index = ConstantInt::get(Type::getInt32Ty(Ctx), i);
+        Value *elementPtr = IRB.CreateGEP(int32Type, count, index, "elementPtr");
+        IRB.CreateStore(initialValueToStore, elementPtr);
+      }
+
+      // Declaring the variable r
+      Value *r = IRB.CreateAlloca(int32Type, nullptr, "variable_r");
+      IRB.CreateStore(initialValueToStore, r);
+
+      // The map maintains record of chords if they are instrumented or not
+      map<pair<BasicBlock *, BasicBlock *>, bool> Chord_instrumented;
+
+      for (auto *BB : RPOT1)
+      {
+        int n = undirected_adj[BB].size();
+        for (int i = 0; i < n; i++)
+        {
+          Chord_instrumented[{BB, undirected_adj[BB][i]}] = false;
+        }
+      }
+
+      for (auto it : spanning_tree)
+      {
+        Chord_instrumented.erase({it.first, it.second});
+      }
+
+      // The map contains details about edges and corresponding instrumentation
+
+      // 0 x => r = x;
+      // 1 x => r += x;
+      // 2 x => count[x]++;
+      // 3 x => count[r+x]++;
+      map<pair<BasicBlock *, BasicBlock *>, pair<int, int>> Instrumentation;
+
+      // Assumption : The entry block need not enter again in the queue in first loop.
+      //              The exit blocks need not enter again in the queue in the second loop.
+
+      queue<BasicBlock *> WS;
+      WS.push(entry);
+
+      while (!WS.empty())
+      {
+        BasicBlock *v = WS.front();
+        WS.pop();
+
+        for (BasicBlock *w : undirected_adj[v])
+        {
+          if (Inc.find({v, w}) != Inc.end())
+          {
+            Instrumentation[{v, w}] = {0, Inc[{v, w}]};
+            Chord_instrumented[{v, w}] = true;
+          }
+          else
+          {
+            bool onlyIncomingEdge = true;
+            for (BasicBlock *pred : predecessors(w))
+            {
+              if (pred != v)
+              {
+                onlyIncomingEdge = false;
+                break;
+              }
+            }
+
+            if (onlyIncomingEdge)
+            {
+              WS.push(w);
+            }
+            else
+            {
+              Instrumentation[{v, w}] = {0, 0};
+              Chord_instrumented[{v, w}] = true;
+            }
+          }
+        }
+      }
+
+      for (BasicBlock *BB : exitBlocks)
+      {
+        WS.push(BB);
+      }
+
+      while (!WS.empty())
+      {
+
+        BasicBlock *w = WS.front();
+        WS.pop();
+
+        for (BasicBlock *v : predecessors(w))
+        {
+
+          if (Inc.find({v, w}) != Inc.end())
+          {
+            if ((Instrumentation.find({v, w}) != Instrumentation.end()) &&
+                (Instrumentation[{v, w}] == make_pair(0, Inc[{v, w}])))
+            {
+              Instrumentation[{v, w}] = {2, Inc[{v, w}]};
+              Chord_instrumented[{v, w}] = true;
+            }
+            else
+            {
+              Instrumentation[{v, w}] = {3, Inc[{v, w}]};
+              Chord_instrumented[{v, w}] = true;
+            }
+          }
+          else
+          {
+            bool onlyOutgoingEdge = true;
+            for (BasicBlock *succ : successors(v))
+            {
+              if (succ != w)
+              {
+                onlyOutgoingEdge = false;
+                break;
+              }
+            }
+
+            if (onlyOutgoingEdge)
+              WS.push(v);
+            else
+            {
+              Instrumentation[{v, w}] = {3, 0};
+              Chord_instrumented[{v, w}] = true;
+            }
+          }
+        }
+      }
+
+      for (auto &it : Chord_instrumented)
+      {
+        if (it.second == false)
+        {
+          Instrumentation[it.first] = {1, Inc[{it.first}]};
+        }
+      }
+
+      errs() << "Instrumentations needed: " << "\n\n";
+
+      for (auto &it : Instrumentation)
+      {
+        errs() << (it.first).first->getName().str() << "    "
+               << (it.first).second->getName().str() << "    "
+               << (it.second).first << "   " << (it.second).second << "\n";
+      }
+      errs() << "\n";
+
+      // Adding instrumentations to the CFG
+      for (auto &it : Instrumentation)
+      {
+        int task = it.second.first;
+        int x = it.second.second;
+
+        BasicBlock *insertedBB = SplitEdge(it.first.first, it.first.second);
+        BasicBlock::iterator IP1 = insertedBB->getFirstInsertionPt();
+        IRBuilder<NoFolder> IRB1(&(*IP1));
+
+        if (task == 0)
+        {
+          Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), x);
+          IRB1.CreateStore(valueToStore, r);
+        }
+        else if (task == 1)
+        {
+          Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
+          Value *incrementedValue = IRB1.CreateAdd(loadedValue,
+                                                   ConstantInt::get(Type::getInt32Ty(Ctx), x), "incremented_r");
+          IRB1.CreateStore(incrementedValue, r);
+        }
+        else if (task == 2)
+        {
+          Value *index = ConstantInt::get(Type::getInt32Ty(Ctx), x);
+          Value *elementPtr = IRB1.CreateGEP(int32Type, count, index, "elementPtr");
+          Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 1);
+          IRB1.CreateStore(valueToStore, elementPtr);
+        }
+        else
+        {
+          Value *loadedValue = IRB1.CreateLoad(Type::getInt32Ty(Ctx), r, "loaded_r");
+          Value *index = IRB1.CreateAdd(loadedValue, ConstantInt::get(Type::getInt32Ty(Ctx), x), "incremented_r");
+          Value *elementPtr = IRB1.CreateGEP(int32Type, count, index, "elementPtr");
+          Value *valueToStore = ConstantInt::get(Type::getInt32Ty(Ctx), 1);
+          IRB1.CreateStore(valueToStore, elementPtr);
+        }
+      }
+
+      // Preserve previous analysis in the pass. Like Dominator information.
+      // THe pass we made does not modify that.
       return PreservedAnalyses::none();
     }
 
