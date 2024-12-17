@@ -2,6 +2,14 @@
 
 - [Efficient Path Profiling](https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.40.3040&rep=rep1&type=pdf)
 
+## Creating Pass `.so` files
+
+```bash
+$ cmake -DLT_LLVM_INSTALL_DIR=$HOME/Documents/llvm-workdir/llvm-project/build -B build
+$ cd build
+$ cmake --build . -- -j10
+```
+
 ## LLVM Install
 
 This works with `clang-13` and below upto `clang-10`.

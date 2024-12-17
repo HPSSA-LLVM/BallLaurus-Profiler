@@ -1,5 +1,5 @@
 # Modify this based on where you cloned and build llvm,
-BUILD_PATH=${HOME}/llvm-project/build
+BUILD_PATH=${HOME}/Documents/llvm-workdir/llvm-project/build
 
 # Binaries.
 LLVM_CONFIG=${BUILD_PATH}/bin/llvm-config
@@ -11,8 +11,8 @@ CXXFLAGS= `$(LLVM_CONFIG) --cppflags` -fPIC -fno-rtti -std=c++17 -O1
 LDFLAGS=`$(LLVM_CONFIG) --ldflags` -Wl,-znodelete
 
 # LLVM Pass
-source=libSimplePass
-passname=hello-new-pm
+source=libPGOBallLaurusProfiler
+passname=blprofiler
 
 # Example to run on.
 example=example1
@@ -51,4 +51,4 @@ execute:
 	$(CXX) $(CXXFLAGS) IRCode/LLCode/$(example)_instrumented.ll -o bin/$(example)_instrumented.out
 
 clean:
-	rm -rf build bin IRCode pdfs
+	rm -rf bin IRCode pdfs

@@ -5,8 +5,6 @@ set(
   SimplePass
   PGOCounterProfiler
   PGOProfileReader
-  PGOBackEdgeCase
-  PGOBallLaurusInitialisation
   PGOBallLaurusProfiler
 )
 
@@ -16,13 +14,12 @@ set(PGOCounterProfiler_SOURCES
   PGOCounterProfiler.cpp)
 set(PGOProfileReader_SOURCES
   PGOProfileReader.cpp)
-
-  set(PGOBackEdgeCase_SOURCES
+set(PGOBackEdgeCase_SOURCES
   PGOBackEdgeCase.cpp)
 set(PGOBallLaurusInitialisation_SOURCES
   PGOBallLaurusInitialisation.cpp)
 set(PGOBallLaurusProfiler_SOURCES
-  PGOBallLaurusProfiler.cpp)
+  BallLaurusProfiler.cpp)
 
 # CONFIGURE THE PLUGIN LIBRARIES
 # ==============================

@@ -12,6 +12,9 @@
 #include "llvm/IR/PassManager.h"
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Passes/PassPlugin.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/IR/BasicBlock.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 
@@ -35,12 +38,17 @@ namespace
         return PreservedAnalyses::all();
 
       LLVMContext &Ctx = F.getContext();
-      vector<BasicBlock *> exits;
-      map<BasicBlock *, int> numpaths;
-      map<pair<BasicBlock *, BasicBlock *>, int> val;
+      // vector<BasicBlock *> exits;
+      // map<BasicBlock *, int> numpaths;
+      // map<pair<BasicBlock *, BasicBlock *>, int> val;
 
-      // Contains directed edges
-      map<BasicBlock *, vector<BasicBlock *>> adj;
+      // // Contains directed edges
+      // map<BasicBlock *, vector<BasicBlock *>> adj;
+
+      SmallVector<BasicBlock *, 4> exits;
+      DenseMap<BasicBlock *, int> numpaths;
+      DenseMap<std::pair<BasicBlock *, BasicBlock *>, int> val;
+      DenseMap<BasicBlock *, SmallVector<BasicBlock *, 4>> adj;
 
       ReversePostOrderTraversal<Function *> RPOT1(&F);
       BasicBlock *entry;
@@ -53,7 +61,7 @@ namespace
         }
 
         numpaths[BB] = 0;
-        vector<BasicBlock *> temp;
+        SmallVector<BasicBlock *, 4> temp;
 
         for (BasicBlock *nextBB : successors(BB))
         {
@@ -231,7 +239,7 @@ namespace
       errs() << "\n";
 
       // stores Inc(e) for each chord edge
-      map<pair<BasicBlock *, BasicBlock *>, int> Inc;
+      DenseMap<std::pair<BasicBlock *, BasicBlock *>, int> Inc;
 
       for (auto *BB : RPOT1)
       {
@@ -498,8 +506,8 @@ namespace
         int events,
         BasicBlock *v,
         pair<BasicBlock *, BasicBlock *> e,
-        map<pair<BasicBlock *, BasicBlock *>, int> &val,
-        map<pair<BasicBlock *, BasicBlock *>, int> &Inc,
+        DenseMap<std::pair<BasicBlock *, BasicBlock *>, int> val,
+        DenseMap<std::pair<BasicBlock *, BasicBlock *>, int> &Inc,
         vector<pair<BasicBlock *, BasicBlock *>> &spanning_tree)
     {
 
