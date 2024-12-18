@@ -6,10 +6,13 @@ set(
   PGOCounterProfiler
   PGOProfileReader
   PGOBallLaurusProfiler
+  HPSSA
 )
 
 set(SimplePass_SOURCES
   SimplePass.cpp)
+set(HPSSA_SOURCES
+  InstrumentHPSSA.cpp)
 set(PGOCounterProfiler_SOURCES
   PGOCounterProfiler.cpp)
 set(PGOProfileReader_SOURCES

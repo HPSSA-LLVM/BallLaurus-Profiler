@@ -1,4 +1,4 @@
-#include "../include/HPSSA_new.h"
+#include "../include/InstrumentHPSSA.h"
 using namespace llvm;
 using namespace std;
 
@@ -95,7 +95,7 @@ CallInst *isTau(Value *v)
 
   Function *CF = CI->getCalledFunction();
   if (CF != NULL &&
-      (CF->getIntrinsicID() == Function::lookupIntrinsicID("llvm.tau")))
+      (CF->getIntrinsicID() == llvm::Intrinsic::lookupIntrinsicID("llvm.tau")))
   {
     return CI;
   }
@@ -314,15 +314,15 @@ void HPSSAPass::AllocateArgs(BasicBlock *BB, DomTreeNode &DTN)
       }
       // ! Need to again create tau functions
       Function *tau = Intrinsic::getDeclaration(
-          BB->getParent()->getParent(), Function::lookupIntrinsicID("llvm.tau"),
+          BB->getParent()->getParent(), llvm::Intrinsic::lookupIntrinsicID("llvm.tau"),
           Tys);
 
       CallInst *TAUNode;
       TAUNode = CallInst::Create(tau, Args, "tau");
       it->dump();
-      ReplaceInstWithInst(BB->getInstList(), it,
-                          TAUNode); // ! Replacing the original tau instruction,
-                                    // 'it' will be reset to new inst
+      ReplaceInstWithInst(BB, it,
+                          dyn_cast<llvm::Instruction>(TAUNode)); // ! Replacing the original tau instruction,
+                                                                 // 'it' will be reset to new inst
       it->dump();
     }
     ++it;
@@ -538,7 +538,7 @@ PreservedAnalyses HPSSAPass::run(Function &F, FunctionAnalysisManager &AM)
         Args.push_back(dyn_cast<Value>(&phi));
 
         Function *tau = Intrinsic::getDeclaration(
-            F.getParent(), Function::lookupIntrinsicID("llvm.tau"), Tys);
+            F.getParent(), llvm::Intrinsic::lookupIntrinsicID("llvm.tau"), Tys);
 
         CallInst *TAUNode;
         TAUNode = CallInst::Create(tau, Args, "tau", currBB->getFirstNonPHI());
