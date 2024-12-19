@@ -4,14 +4,17 @@ set(
   BALL_LAURUS_PLUGINS
   SimplePass
   PGOCounterProfiler
+  PGOCounterArray
   PGOProfileReader
   PGOBallLaurusProfiler
-  HPSSA
+  HotPathSSA
 )
 
 set(SimplePass_SOURCES
   SimplePass.cpp)
-set(HPSSA_SOURCES
+set(PGOCounterArray_SOURCES
+  PGOCounterArray.cpp)
+set(HotPathSSA_SOURCES
   InstrumentHPSSA.cpp)
 set(PGOCounterProfiler_SOURCES
   PGOCounterProfiler.cpp)
