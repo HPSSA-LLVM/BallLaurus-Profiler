@@ -22,10 +22,10 @@ namespace
             Module *M = F.getParent();
 
             // Step 1: Create or find the global string for the function name
-            std::string FuncName = "counter_array";
             GlobalVariable *FuncNameGV = createGlobalIntArray(M, Ctx, 1024);
 
             // Step 2: Assign a hash value for the function
+            std::string FuncName = "counter_array";
             uint64_t FuncHash = computeHash(FuncName);
 
             // Step 3: Define the number of counters

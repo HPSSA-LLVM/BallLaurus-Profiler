@@ -9,7 +9,7 @@
 #include "llvm/Support/MemoryBuffer.h"
 
 using namespace llvm;
-
+using namespace std;
 // Define a global command-line option for the profile data file
 static cl::opt<std::string> ProfDataFile(
     "profdata", cl::desc("Specify the profile data file"), cl::value_desc("filename"));

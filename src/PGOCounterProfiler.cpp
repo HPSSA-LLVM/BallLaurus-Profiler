@@ -19,6 +19,9 @@ namespace
             LLVMContext &Ctx = F.getContext();
             Module *M = F.getParent();
 
+            std::string FuncName = "counter_array";
+            uint64_t FuncHash = computeHash(FuncName);
+
             // Create or find the global counters
             GlobalVariable *AddCounter = createGlobalCounter(M, "add_instr_counter");
 
@@ -33,7 +36,17 @@ namespace
                     {
                         if (BinOp->getOpcode() == Instruction::Add)
                         {
-                            insertPGOInstrumentation(&Inst, AddCounter, Ctx);
+                            insertPGOInstrumentation(&Inst, AddCounter, Ctx, 23, 4, FuncHash);
+                            Modified = true;
+                        }
+                        if (BinOp->getOpcode() == Instruction::Sub)
+                        {
+                            insertPGOInstrumentation(&Inst, AddCounter, Ctx, 23, 8, FuncHash);
+                            Modified = true;
+                        }
+                        if (BinOp->getOpcode() == Instruction::Mul)
+                        {
+                            insertPGOInstrumentation(&Inst, AddCounter, Ctx, 23, 19, FuncHash);
                             Modified = true;
                         }
                     }
@@ -56,8 +69,13 @@ namespace
             return new GlobalVariable(*M, Int64Ty, false, GlobalValue::ExternalLinkage, Zero, Name);
         }
 
+        uint64_t computeHash(const std::string &Name)
+        {
+            return static_cast<uint64_t>(std::hash<std::string>{}(Name));
+        }
+
         // Helper function to insert PGO instrumentation
-        void insertPGOInstrumentation(Instruction *InsertBefore, GlobalVariable *Counter, LLVMContext &Ctx)
+        void insertPGOInstrumentation(Instruction *InsertBefore, GlobalVariable *Counter, LLVMContext &Ctx, uint64_t numCounters, uint32_t index, uint64_t hash)
         {
             IRBuilder<> Builder(InsertBefore);
 
@@ -78,9 +96,9 @@ namespace
 
                 // Create arguments for the intrinsic
                 auto *Name = Builder.CreateGlobalStringPtr(Counter->getName(), "counter_name");
-                auto *Hash = Builder.getInt64(0x12345678ABCDEF); // Example hash value
-                auto *NumCounters = Builder.getInt32(1);         // Total number of counters
-                auto *Index = Builder.getInt32(0);               // Index of the counter
+                auto *Hash = Builder.getInt64(hash);               // Example hash value
+                auto *NumCounters = Builder.getInt32(numCounters); // Total number of counters
+                auto *Index = Builder.getInt32(index);             // Index of the counter
 
                 // Call the intrinsic
                 Builder.CreateCall(

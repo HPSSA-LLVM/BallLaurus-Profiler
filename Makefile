@@ -1,5 +1,5 @@
 # Modify this based on where you cloned and build llvm,
-BUILD_PATH=${HOME}/Documents/llvm-project/build
+BUILD_PATH=${HOME}/Documents/llvm-workdir/llvm-project/build
 
 # Binaries.
 LLVM_CONFIG=${BUILD_PATH}/bin/llvm-config
@@ -11,8 +11,8 @@ CXXFLAGS= `$(LLVM_CONFIG) --cppflags` -fPIC -fno-rtti -std=c++17 -O1
 LDFLAGS=`$(LLVM_CONFIG) --ldflags` -Wl,-znodelete
 
 # LLVM Pass
-source=libPGOCounterArray
-passname=pgo-array-counter
+source=libPGOCounterProfiler
+passname=pgo-instrument
 
 # Example to run on.
 example=example1
@@ -48,7 +48,7 @@ visual:
 
 execute:
 	mkdir -p bin
-	$(CXX) $(CXXFLAGS) IRCode/LLCode/$(example)_instrumented.ll -o bin/$(example)_instrumented.out
+	$(CXX) $(CXXFLAGS) IRCode/LLCode/$(example)_instrumented.ll -fprofile-generate -o bin/$(example)_instrumented.out
 
 clean:
 	rm -rf bin IRCode pdfs
