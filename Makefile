@@ -1,5 +1,5 @@
 # Modify this based on where you cloned and build llvm,
-BUILD_PATH=${HOME}/Documents/llvm-workdir/llvm-project/build
+BUILD_PATH=${HOME}/Documents/llvm-workkdir/llvm-project/build
 
 # Binaries.
 LLVM_CONFIG=${BUILD_PATH}/bin/llvm-config

@@ -10,6 +10,13 @@ $ cd build
 $ cmake --build . -- -j10
 ```
 
+## Merging Profile data.
+
+```
+$ llvm-profdata merge -o default.profdata ./default_8393953611813736952_0.profraw
+$ llvm-profdata show default.profdata
+```
+
 ## LLVM Install
 
 This works with `clang-13` and below upto `clang-10`.
