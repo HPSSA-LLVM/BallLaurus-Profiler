@@ -497,7 +497,6 @@ PreservedAnalyses HPSSAPass::run(Function &F, FunctionAnalysisManager &AM)
   DominatorTree &DT = AM.getResult<DominatorTreeAnalysis>(F);
   getProfileInfo(F);
   auto isCaloric = getCaloricConnector(F);
-  map<pair<Instruction *, BasicBlock *>, bool> isInserted;
 
   // ! Is RPOT same as Topological? Yes!
   ReversePostOrderTraversal<Function *> RPOT(&F);
@@ -510,7 +509,6 @@ PreservedAnalyses HPSSAPass::run(Function &F, FunctionAnalysisManager &AM)
       auto BBHotPaths = HotPathSet[BB];
       // ! Replacing Loops 5 and 6, by the following algo: Traverse the
       // ! subtree rooted at BB in the Dominator tree of CFG and insert taus
-
       // ! The BFS over Dominator tree is clean but inefficient than on CFG.
       queue<BasicBlock *> BFSQueue;
       BFSQueue.push(BB);
@@ -520,8 +518,6 @@ PreservedAnalyses HPSSAPass::run(Function &F, FunctionAnalysisManager &AM)
         BFSQueue.pop();
 
         auto currHotPath = HotPathSet[currBB];
-        // ! isInserted is not needed in this implementation
-
         // All the childrens are alerady dominated
         // Corresponding Dominator tree node for BB
         auto &DTNode = *DT.getNode(currBB);
