@@ -527,6 +527,7 @@ PreservedAnalyses HPSSAPass::run(Function &F, FunctionAnalysisManager &AM)
         // traverse along hot paths only
         if (!currHotPath.anyCommon(BBHotPaths) || !isCaloric[currBB])
           continue;
+
         std::vector<Type *> Tys;
         std::vector<Value *> Args;
 
